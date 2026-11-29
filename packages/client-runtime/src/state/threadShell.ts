@@ -613,14 +613,16 @@ export function createEnvironmentThreadShellAtoms(input: {
         return previous;
       }
       const subagentRequests = get(pendingSubagentRequestsAtom(ref.environmentId));
-      const next = sideChats.map((thread) =>
-        scopedThread(
-          ref.environmentId,
-          thread,
-          subagentRequests,
-          get(input.connectionPhaseAtom(ref.environmentId)),
-        ),
-      ).sort((left, right) => left.createdAt.localeCompare(right.createdAt));
+      const next = sideChats
+        .map((thread) =>
+          scopedThread(
+            ref.environmentId,
+            thread,
+            subagentRequests,
+            get(input.connectionPhaseAtom(ref.environmentId)),
+          ),
+        )
+        .sort((left, right) => left.createdAt.localeCompare(right.createdAt));
       if (
         previous.length === next.length &&
         previous.every(
