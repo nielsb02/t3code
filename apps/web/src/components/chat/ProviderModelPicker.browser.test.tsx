@@ -13,7 +13,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
 
-import { act, render } from "../../../test/render";
+import { act, fakeTimers, render } from "../../../test/render";
 import { useMicroControls } from "../../hooks/useMicroControls";
 import { executeMicroControl } from "../../microControls";
 import { ComposerEffortColumn } from "./ComposerModelEffort";
@@ -446,4 +446,48 @@ it("lists a model reported twice by one provider once, with contiguous jump shor
       ["Model D", "4"],
     ]),
   );
+});
+
+it("opens the next provider's tooltip at once while moving down the picker sidebar", async () => {
+  const entries = deriveProviderInstanceEntries(
+    ["Codex", "Claude"].map((name) => ({
+      instanceId: ProviderInstanceId.make(name.toLowerCase()),
+      driver: ProviderDriverKind.make(name.toLowerCase()),
+      enabled: true,
+      installed: true,
+      version: null,
+      status: "ready" as const,
+      auth: { status: "authenticated" as const },
+      checkedAt: "2026-01-01T00:00:00.000Z",
+      models: [
+        { slug: name.toLowerCase(), name: `${name} model`, isCustom: false, capabilities: {} },
+      ],
+      slashCommands: [],
+      skills: [],
+    })),
+  );
+  const [codex] = entries;
+  await using screen = await render(
+    <ProviderModelPicker
+      environmentId={null}
+      activeInstanceId={codex!.instanceId}
+      model="codex"
+      lockedProvider={null}
+      instanceEntries={entries}
+      modelOptionsByInstance={new Map(entries.map((entry) => [entry.instanceId, entry.models]))}
+      triggerAriaLabel="Choose model"
+      onInstanceModelChange={() => {}}
+    />,
+  );
+  await screen.getByRole("button", { name: "Choose model" }).click();
+  const first = page.getByRole("button", { name: "Codex", exact: true });
+  const second = page.getByRole("button", { name: "Claude", exact: true });
+  await expect.element(second).toBeVisible();
+  using _timers = fakeTimers();
+  await userEvent.hover(first);
+  await act(() => vi.advanceTimersByTime(600));
+  expect(first.element()).toHaveAttribute("data-popup-open");
+  await userEvent.hover(second);
+  await act(() => vi.advanceTimersByTime(1));
+  expect(second.element()).toHaveAttribute("data-popup-open");
 });
