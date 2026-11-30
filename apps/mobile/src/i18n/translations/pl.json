@@ -5827,7 +5827,6 @@
   "f1fe5ff1f4c8bef4": "Przytrzymaj element, aby przeciągnąć go do innej linii lub do sekcji Ukryte, aby go ukryć. Stuknij tytuł, Gałąź lub Środowisko, aby zmienić sposób wyświetlania.",
   "0d42104c6921fb4a": "Jedna linia",
   "c799f2ecb8c6429a": "Zawijaj do dwóch linii",
-  "856d33dd50059360": "{count, plural, one {{label}, {count} warstwa stosu przez '#'{number}} few {{label}, {count} warstwy stosu przez '#'{number}} many {{label}, {count} warstw stosu przez '#'{number}} other {{label}, {count} warstw stosu przez '#'{number}}}",
   "ec8405978d6fb737": "Wszystkie repozytoria obszaru roboczego",
   "6f4efbd4ae04efbe": " (niedostępne)"
 }
