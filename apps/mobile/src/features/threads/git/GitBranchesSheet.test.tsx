@@ -192,7 +192,7 @@ it("queries the selected child repository and permits its current checkout", () 
 it("treats a child checkout as another worktree when selecting the workspace root", () => {
   using screen = setup();
   state.branches = [
-    { name: "main", current: true, isDefault: true, worktreePath: "/repo/projects/app" },
+    { name: "main", current: false, isDefault: true, worktreePath: "/repo/projects/app" },
   ];
   screen.render();
   expect(state.checkoutDisabled).toBe(true);

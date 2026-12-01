@@ -1,6 +1,11 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { parsePullRequestAnchor } from "@t3tools/shared/pullRequestAnchor";
-import type { EnvironmentId, WorkspaceRepository, ScopedThreadRef } from "@t3tools/contracts";
+import type {
+  EnvironmentId,
+  ProjectId,
+  WorkspaceRepository,
+  ScopedThreadRef,
+} from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
 import { type MouseEvent } from "react";
@@ -54,6 +59,7 @@ export function usePullRequestPreviewTarget(environmentId: EnvironmentId | null,
 export function pullRequestLinkPanelTarget(input: {
   readonly url: string;
   readonly environmentId: EnvironmentId | undefined;
+  readonly projectId: ProjectId | undefined;
   readonly primaryEnvironmentId: EnvironmentId | null;
   readonly lendHostProject: boolean;
 }) {
@@ -66,6 +72,7 @@ export function pullRequestLinkPanelTarget(input: {
     projects: readProjects(),
     configLoaded: (environmentId) => serverConfigs.has(environmentId),
     environmentId: input.environmentId,
+    projectId: input.projectId,
     primaryEnvironmentId: input.primaryEnvironmentId,
     lendHostProject: input.lendHostProject,
   });
@@ -161,6 +168,13 @@ export function useOpenChangeRequestLink(
         workspaceProject: workspaceProject ?? linkedWorkspaceProject,
         configLoaded: (environmentId) => serverConfigs.has(environmentId),
         environmentId: resolvedThreadRef?.environmentId ?? targetEnvironmentId,
+        // Workspace servers need a matched child or saved PR; the folder id alone is not a repository.
+        projectId:
+          resolvedThreadRef &&
+          serverConfigs.get(resolvedThreadRef.environmentId)?.environment.capabilities
+            .workspaceRepositories
+            ? undefined
+            : commitThread?.projectId,
         primaryEnvironmentId,
         lendHostProject: resolvedPanelRef !== undefined,
       });
