@@ -9,7 +9,6 @@ import { AsyncResult } from "effect/reactivity";
 import {
   ADD_PROJECT_SCOPE_ITEM_VALUE,
   filterSidebarProjectScopeItems,
-  filterSidebarV2VisibleThreads,
   shouldCreateNewThreadInCurrentProject,
   filterSidebarV2VisibleThreads,
   resolveScopedNewThreadProjectRef,
