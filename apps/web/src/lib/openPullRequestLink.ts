@@ -168,7 +168,13 @@ export function useOpenChangeRequestLink(
         workspaceProject: workspaceProject ?? linkedWorkspaceProject,
         configLoaded: (environmentId) => serverConfigs.has(environmentId),
         environmentId: resolvedThreadRef?.environmentId ?? targetEnvironmentId,
-        projectId: commitThread?.projectId,
+        // Workspace servers need a matched child or saved PR; the folder id alone is not a repository.
+        projectId:
+          resolvedThreadRef &&
+          serverConfigs.get(resolvedThreadRef.environmentId)?.environment.capabilities
+            .workspaceRepositories
+            ? undefined
+            : commitThread?.projectId,
         primaryEnvironmentId,
         lendHostProject: resolvedPanelRef !== undefined,
       });
