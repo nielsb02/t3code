@@ -95,6 +95,9 @@ vi.mock("../../state/queries", () => ({
 vi.mock("../../state/use-thread-selection", () => ({
   useThreadSelection: () => ({ selectedThreadProject: null }),
 }));
+vi.mock("../../state/vcs", () => ({
+  vcsEnvironment: { status: vi.fn() },
+}));
 vi.mock("../../state/review", () => ({
   lastReviewGitSectionsAtom: () => ({}),
   reviewEnvironment: { diffPreview: vi.fn() },

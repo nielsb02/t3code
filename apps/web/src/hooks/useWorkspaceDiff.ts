@@ -6,7 +6,7 @@ import { useContext } from "react";
 import type { WorkspaceDiffRepository } from "../lib/workspaceDiff";
 import { formatEnvironmentQueryError } from "../state/query";
 import { reviewEnvironment } from "../state/review";
-import { revisionedQuery } from "../state/revisionedQuery";
+import { revisionedQuery } from "@t3tools/client-runtime/state/revisionedQuery";
 
 export function useWorkspaceDiff(
   environmentId: EnvironmentId | null,
