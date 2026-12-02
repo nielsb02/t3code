@@ -1,3 +1,4 @@
+import { ChatPaneScope, ownsChatPaneInput } from "../../chatPaneScope";
 import {
   EnvironmentId,
   PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
@@ -231,6 +232,7 @@ function SideChatPane(props: { input: StashInput }) {
     enabled: true,
     embedded: true,
     composerElement,
+    ownsInput: (target) => ownsChatPaneInput("stash-side-thread", target),
     keybindings: [],
     scriptKeybindings: [],
     getShortcutContext: () => ({
@@ -286,8 +288,12 @@ it("stashes the side chat's prompt, not the main one, from a popup its composer 
   const sidePrompt = { current: "Side chat snippet" };
   await using screen = await render(
     <>
-      <Harness input={queuedEditInput(mainTarget, mainPrompt)} />
-      <SideChatPane input={queuedEditInput(sideTarget, sidePrompt)} />
+      <ChatPaneScope paneKey="stash-main-thread" embedded={false}>
+        <Harness input={queuedEditInput(mainTarget, mainPrompt)} />
+      </ChatPaneScope>
+      <ChatPaneScope paneKey="stash-side-thread" embedded>
+        <SideChatPane input={queuedEditInput(sideTarget, sidePrompt)} />
+      </ChatPaneScope>
     </>,
   );
 

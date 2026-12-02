@@ -14,7 +14,7 @@ import { Dialog, DialogPopup } from "../ui/dialog";
 import type { ChatComposerHandle } from "./ChatComposer";
 import { composerFloatingLayerProps } from "./composerEventScope";
 import { useChatShortcuts } from "./useChatShortcuts";
-import { ChatPaneScope, ownsChatPaneInput } from "../../chatPaneScope";
+import { ChatPaneScope, ownsChatPaneInput, useChatPaneFocusStore } from "../../chatPaneScope";
 
 const shortcutContext = {
   terminalFocus: false,
@@ -73,7 +73,8 @@ function Chat(props: {
   useChatShortcuts({
     enabled: true,
     ownsInput: (target) =>
-      !target || !(target instanceof Element) || !target.closest("[data-side-chat-pane]"),
+      useChatPaneFocusStore.getState().activeKey === null ||
+      ownsChatPaneInput("main-chat-test", target),
     keybindings: [
       ctrl("f", "chat.find"),
       ctrl("m", "modelPicker.toggle", true),
@@ -327,7 +328,7 @@ function PortalledPopup(props: { label: string; composerLayer?: boolean }) {
   );
 }
 
-it("routes shortcuts in portalled composer popups to the chat that opened them", async () => {
+it("routes portalled shortcuts to the focused chat pane", async () => {
   const toggles: string[] = [];
   const finds: string[] = [];
   const stops: string[] = [];
@@ -368,29 +369,29 @@ it("routes shortcuts in portalled composer popups to the chat that opened them",
     expect(finds).toEqual(["side", "main"]);
   });
 
-  // Non-composer popups (no floating-layer attribute) still route to the main chat.
+  // The fork keeps global shortcuts with the focused pane across portalled layers.
   await userEvent.click(screen.getByLabelText("Side chat composer"));
   await userEvent.click(screen.getByLabelText("Non-composer popup"));
   await userEvent.keyboard("{Control>}{Shift>}M{/Shift}f{/Control}");
   await vi.waitFor(() => {
-    expect(toggles).toEqual(["model", "main", "main"]);
-    expect(finds).toEqual(["side", "main", "main"]);
+    expect(toggles).toEqual(["model", "main", "model"]);
+    expect(finds).toEqual(["side", "main", "side"]);
   });
 
-  // Blurring out of the side chat to document.body lets a main shortcut reclaim popup ownership.
+  // Blurring does not change the fork's active pane.
   await userEvent.click(screen.getByLabelText("Side chat composer"));
   (document.activeElement as HTMLElement).blur();
   expect(document.activeElement).toBe(document.body);
   await userEvent.keyboard("{Control>}{Shift>}M{/Shift}{/Control}");
   await vi.waitFor(() => {
-    expect(toggles).toEqual(["model", "main", "main", "main"]);
+    expect(toggles).toEqual(["model", "main", "model", "model"]);
   });
   (screen.getByLabelText("Composer popup").element() as HTMLElement).focus();
   await userEvent.keyboard("{Control>}{Shift>}M{/Shift}f{/Control}");
   await vi.waitFor(() => {
-    expect(toggles).toEqual(["model", "main", "main", "main", "main"]);
-    expect(finds).toEqual(["side", "main", "main", "main"]);
-    expect(stops).toEqual([]);
+    expect(toggles).toEqual(["model", "main", "model", "model", "model"]);
+    expect(finds).toEqual(["side", "main", "side", "side"]);
+    expect(stops).toEqual(["stop"]);
     expect(findCloses).toEqual([]);
   });
 });
