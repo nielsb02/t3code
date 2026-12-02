@@ -430,7 +430,7 @@ const ctrlAlt = (key: string, command: KeybindingCommand) => ({
 function ChatWithSideChatPane(props: { ran: string[] }) {
   useChatShortcuts({
     enabled: true,
-    ownsInput: () => false,
+    ownsInput: (target) => !(target instanceof Element) || !target.closest("[data-side-chat-pane]"),
     keybindings: [
       ctrlAlt("b", "rightPanel.toggle"),
       ctrlAlt("k", "rightPanel.close"),
