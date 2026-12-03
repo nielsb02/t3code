@@ -34,10 +34,10 @@ export function WorkspaceRepositorySelector({
       <MenuTrigger
         render={<ThreadDetailsControl part="select" />}
         className="min-w-0 max-w-full"
-        aria-label={gt("Git repository")}
+        aria-label={gt`Git repository`}
       >
         <FolderGit2Icon className={THREAD_DETAILS_PANEL_ICON_CLASS} />
-        <span className="min-w-0 truncate">{selected?.name ?? gt("Select repository")}</span>
+        <span className="min-w-0 truncate">{selected?.name ?? gt`Select repository`}</span>
       </MenuTrigger>
       <MenuPopup align="start">
         {repositories.map((repository) => {
@@ -50,7 +50,7 @@ export function WorkspaceRepositorySelector({
             >
               <span className="min-w-0 flex-1 truncate">
                 {repository.name}
-                {repository.kind === "root" ? gt(" (workspace)") : ""}
+                {repository.kind === "root" ? gt` (workspace)` : ""}
               </span>
               <span className="ml-3 text-xs text-muted-foreground">
                 {repositoryStatusLabel(

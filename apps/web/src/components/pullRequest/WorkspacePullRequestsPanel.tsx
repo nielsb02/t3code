@@ -65,8 +65,8 @@ export function WorkspacePullRequestsPanel({
     content = (
       <p className="p-4 text-xs text-muted-foreground">
         {isPending
-          ? gt("Loading workspace repositories…")
-          : gt("This repository is no longer in the workspace.")}
+          ? gt`Loading workspace repositories…`
+          : gt`This repository is no longer in the workspace.`}
       </p>
     );
   } else if (!repository.available) {
@@ -102,13 +102,11 @@ export function WorkspacePullRequestsPanel({
       />
     );
   } else {
-    let message = gt("Checking this branch for a pull request…");
+    let message = gt`Checking this branch for a pull request…`;
     if (state?.status) {
       message = pr
-        ? gt("The repository remote could not be resolved.")
-        : gt("No pull request for {branch}.", {
-            branch: state.status.refName ?? gt("this checkout"),
-          });
+        ? gt`The repository remote could not be resolved.`
+        : gt`No pull request for ${{ branch: state.status.refName ?? gt`this checkout` }}.`;
     }
     content = (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-10 text-center text-xs text-muted-foreground">
@@ -144,7 +142,7 @@ export function WorkspacePullRequestsPanel({
     >
       <div className="flex shrink-0 items-center gap-2 border-b border-border px-2">
         <Tabs.List
-          aria-label={gt("Workspace pull requests")}
+          aria-label={gt`Workspace pull requests`}
           className="flex min-w-0 flex-1 overflow-x-auto"
         >
           {repositories.map((entry) => {

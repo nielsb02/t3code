@@ -29,7 +29,11 @@ import type {
 } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { isExplicitRelativePath, isNetworkPath, isWindowsAbsolutePath } from "@t3tools/shared/path";
-import { normalizeSearchQuery, scoreSubsequenceMatch } from "@t3tools/shared/searchRanking";
+import {
+  normalizeSearchQuery,
+  scoreSubsequenceMatch,
+  PATH_QUERY_PREFIX_PATTERN,
+} from "@t3tools/shared/searchRanking";
 
 import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
 import * as WorkspaceRepositories from "./WorkspaceRepositories.ts";
@@ -365,7 +369,9 @@ export const make = Effect.gen(function* () {
   const search: WorkspaceEntries["Service"]["search"] = Effect.fn("WorkspaceEntries.search")(
     function* (input) {
       const all = yield* members(input.cwd);
-      const query = normalizeSearchQuery(input.query, { trimLeadingPattern: /^[@./]+/ });
+      const query = normalizeSearchQuery(input.query, {
+        trimLeadingPattern: PATH_QUERY_PREFIX_PATTERN,
+      });
       const exactQuery = input.query.trim().replaceAll("\\", "/");
       const results = yield* Effect.forEach(
         all,
