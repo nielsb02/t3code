@@ -76,7 +76,10 @@ import {
   useState,
 } from "react";
 import { BackgroundThreadContext, HiddenThreadContext } from "./backgroundThread";
-import { isInsideRestingComposerControlScope } from "./composerEventScope";
+import {
+  isInsideComposerFloatingLayer,
+  isInsideRestingComposerControlScope,
+} from "./composerEventScope";
 import { isEditableFocused } from "../../lib/editableFocus";
 import { useStableCallback } from "../../hooks/useStableCallback";
 
@@ -882,6 +885,12 @@ export function useComposerStash(input: {
     if (isCommandPaletteOpen() || isRevertingCheckpoint()) return;
     if (isContextMenuOpen() || document.querySelector(OPEN_MODAL_DIALOG_SELECTOR) !== null) return;
     if (!embedded && document.querySelector(OPEN_SHEET_SELECTOR) !== null) return;
+    if (
+      embedded &&
+      !isInsideComposerFloatingLayer(event.target) &&
+      !(event.target instanceof Element && event.target.closest("[data-side-chat-pane]"))
+    )
+      return;
     if (
       event.target instanceof Element &&
       isEditableFocused(event.target) &&
