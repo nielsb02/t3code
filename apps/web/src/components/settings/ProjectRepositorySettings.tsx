@@ -66,11 +66,11 @@ export function ProjectRepositorySettings({
   try {
     contents = readContents(result, messages);
   } catch (error) {
-    loadError = error instanceof Error ? error.message : gt("Could not read t3.json.");
+    loadError = error instanceof Error ? error.message : gt`Could not read t3.json.`;
   }
   const file = parseT3ProjectFile(contents);
   if (!loadError && file === null)
-    loadError = gt("Fix the invalid t3.json before editing repository settings.");
+    loadError = gt`Fix the invalid t3.json before editing repository settings.`;
   const paths = pathsDraft ?? file?.repositories?.paths?.join("\n") ?? "";
   const includeSubmodules = submodulesDraft ?? file?.repositories?.includeSubmodules ?? false;
   const dirty = pathsDraft !== null || submodulesDraft !== null;
@@ -103,7 +103,7 @@ export function ProjectRepositorySettings({
       if (written._tag !== "Success") {
         const error = squashAtomCommandFailure(written);
         setSaveError(
-          error instanceof Error ? error.message : gt("Could not save repository settings."),
+          error instanceof Error ? error.message : gt`Could not save repository settings.`,
         );
       } else {
         appAtomRegistry.refresh(fileAtom);
@@ -117,11 +117,11 @@ export function ProjectRepositorySettings({
         appAtomRegistry.refresh(projectEnvironment.listEntries({ environmentId, input: { cwd } }));
         setPathsDraft(null);
         setSubmodulesDraft(null);
-        setSaveMessage(gt("Saved to this checkout’s t3.json."));
+        setSaveMessage(gt`Saved to this checkout’s t3.json.`);
       }
     } catch (error) {
       setSaveError(
-        error instanceof Error ? error.message : gt("Could not save repository settings."),
+        error instanceof Error ? error.message : gt`Could not save repository settings.`,
       );
     }
     setSaving(false);
@@ -129,13 +129,11 @@ export function ProjectRepositorySettings({
   return (
     <>
       <SettingsRow
-        title={gt("Repository paths")}
-        description={gt(
-          "One relative path per line. Use projects/* to include immediate child repositories. Saved in this checkout’s t3.json; other worktrees are not discovered.",
-        )}
+        title={gt`Repository paths`}
+        description={gt`One relative path per line. Use projects/* to include immediate child repositories. Saved in this checkout’s t3.json; other worktrees are not discovered.`}
         control={
           <Textarea
-            aria-label={gt("Repository paths")}
+            aria-label={gt`Repository paths`}
             placeholder="projects/*"
             value={paths}
             disabled={disabled}
@@ -150,13 +148,11 @@ export function ProjectRepositorySettings({
         }
       />
       <SettingsRow
-        title={gt("Include Git submodules")}
-        description={gt(
-          "Include repositories declared in .gitmodules. Uninitialized submodules appear as unavailable.",
-        )}
+        title={gt`Include Git submodules`}
+        description={gt`Include repositories declared in .gitmodules. Uninitialized submodules appear as unavailable.`}
         control={
           <Switch
-            aria-label={gt("Include Git submodules")}
+            aria-label={gt`Include Git submodules`}
             checked={includeSubmodules}
             disabled={disabled}
             onCheckedChange={(value) => {
@@ -192,7 +188,7 @@ export function ProjectRepositorySettings({
           <T>Reload</T>
         </Button>
         <Button size="sm" disabled={disabled || !dirty} onClick={() => void save()}>
-          {saving ? gt("Saving…") : gt("Save repository settings")}
+          {saving ? gt`Saving…` : gt`Save repository settings`}
         </Button>
       </div>
     </>

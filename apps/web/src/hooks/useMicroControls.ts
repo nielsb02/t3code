@@ -163,7 +163,7 @@ export function useMicroControls(options: {
         }
         blurFrame = null;
       });
-      setHint(gt("Dial: scroll · Press for latest message"));
+      setHint(gt`Dial: scroll · Press for latest message`);
     }
 
     const controller = createMicroDialController({
@@ -179,9 +179,7 @@ export function useMicroControls(options: {
         if (control) {
           control.dataset.microDialHighlighted = "true";
           setHint(
-            gt("{control} · Press to choose", {
-              control: messages(CONTROL_LABELS.get(id ?? "") ?? msg("Settings")),
-            }),
+            gt`${{ control: messages(CONTROL_LABELS.get(id ?? "") ?? msg("Settings")) }} · Press to choose`,
           );
         } else {
           setHint(null);
@@ -195,9 +193,7 @@ export function useMicroControls(options: {
           markOpenToEffort(control);
         flushSync(() => control.click());
         setHint(
-          gt("{control} · Turn to choose · Press to confirm", {
-            control: messages(CONTROL_LABELS.get(id) ?? msg("Settings")),
-          }),
+          gt`${{ control: messages(CONTROL_LABELS.get(id) ?? msg("Settings")) }} · Turn to choose · Press to confirm`,
         );
       },
       movePicker: (direction) => pickerKey(direction === 1 ? "ArrowDown" : "ArrowUp"),
@@ -205,7 +201,7 @@ export function useMicroControls(options: {
         pickerKey("Enter");
         if (!popup()) {
           focusComposer();
-          setHint(gt("Turn to choose a setting · Down to scroll"));
+          setHint(gt`Turn to choose a setting · Down to scroll`);
         }
       },
       closePicker: () => {
@@ -224,16 +220,16 @@ export function useMicroControls(options: {
         focusComposer();
         const editor = root.querySelector<HTMLElement>(EDITOR_SELECTOR);
         if (!editor || !available(editor)) controls()[0]?.element.focus({ preventScroll: true });
-        setHint(gt("Turn to choose a setting · Down to scroll"));
+        setHint(gt`Turn to choose a setting · Down to scroll`);
       },
       blurComposer: leaveSettings,
       scroll: (direction) => {
         scroll(direction);
-        setHint(gt("Dial: scroll · Press for latest message"));
+        setHint(gt`Dial: scroll · Press for latest message`);
       },
       latest: () => {
         latest();
-        setHint(gt("Latest message · Down to focus chat"));
+        setHint(gt`Latest message · Down to focus chat`);
       },
     });
 
@@ -281,7 +277,7 @@ export function useMicroControls(options: {
       switch (action) {
         case "latest-message":
           latest();
-          setHint(gt("Latest message · Down to focus chat"));
+          setHint(gt`Latest message · Down to focus chat`);
           return true;
         case "settle-thread":
           return settleThread();

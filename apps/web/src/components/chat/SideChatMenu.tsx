@@ -73,10 +73,10 @@ function ClosedSideChats(props: { readonly parentRef: ScopedThreadRef }) {
     return (
       <MenuItem disabled>
         {isLoading
-          ? gt("Loading…")
+          ? gt`Loading…`
           : error
-            ? gt("Could not load closed side chats")
-            : gt("No closed side chats")}
+            ? gt`Could not load closed side chats`
+            : gt`No closed side chats`}
       </MenuItem>
     );
   }
@@ -86,8 +86,8 @@ function ClosedSideChats(props: { readonly parentRef: ScopedThreadRef }) {
     if (confirmThreadDelete && localApi) {
       const confirmed = await localApi.dialogs.confirm(
         [
-          gt('Delete side chat "{title}"?', { title }),
-          gt("This permanently clears its conversation history."),
+          gt`Delete side chat "${{ title }}"?`,
+          gt`This permanently clears its conversation history.`,
         ].join("\n"),
         { variant: "destructive" },
       );
@@ -95,7 +95,7 @@ function ClosedSideChats(props: { readonly parentRef: ScopedThreadRef }) {
     }
     const result = await deleteThread(sideChatRef);
     if (result._tag === "Failure") {
-      toastManager.add({ type: "error", title: gt("Could not delete the side chat") });
+      toastManager.add({ type: "error", title: gt`Could not delete the side chat` });
     }
   };
 
@@ -111,7 +111,7 @@ function ClosedSideChats(props: { readonly parentRef: ScopedThreadRef }) {
     for (const threadId of chain.toReversed()) {
       const result = await unarchiveThread(scopeThreadRef(sideChatRef.environmentId, threadId));
       if (result._tag === "Failure") {
-        toastManager.add({ type: "error", title: gt("Could not reopen the side chat") });
+        toastManager.add({ type: "error", title: gt`Could not reopen the side chat` });
         return;
       }
     }
@@ -120,7 +120,7 @@ function ClosedSideChats(props: { readonly parentRef: ScopedThreadRef }) {
     } else {
       toastManager.add({
         type: "error",
-        title: gt("The reopened side chat did not reach this client"),
+        title: gt`The reopened side chat did not reach this client`,
       });
     }
   };
@@ -139,7 +139,7 @@ function ClosedSideChats(props: { readonly parentRef: ScopedThreadRef }) {
         </span>
         <button
           type="button"
-          aria-label={gt("Delete {title}", { title: sideChat.title })}
+          aria-label={gt`Delete ${{ title: sideChat.title }}`}
           className="text-muted-foreground hover:text-destructive -me-1 rounded p-1"
           onClick={(event) => {
             // Deleting is the only way a side chat goes away; it keeps the menu open.

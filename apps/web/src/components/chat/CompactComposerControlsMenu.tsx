@@ -35,7 +35,7 @@ export const CompactComposerControlsMenu = memo(function CompactComposerControls
             ref={triggerRef}
             size={size}
             className="shrink-0"
-            aria-label={gt("More composer controls")}
+            aria-label={gt`More composer controls`}
             data-micro-dial-control={props.hidden ? undefined : "options"}
             data-composer-shortcut={props.showPermissions ? "composer.mode" : undefined}
           />
