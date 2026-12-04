@@ -6,8 +6,12 @@ function setup() {
   const values = new Map<string, string>();
   const storage = () => ({
     getItem: (key: string) => values.get(key) ?? null,
-    setItem: (key: string, value: string) => { values.set(key, value); },
-    removeItem: (key: string) => { values.delete(key); },
+    setItem: (key: string, value: string) => {
+      values.set(key, value);
+    },
+    removeItem: (key: string) => {
+      values.delete(key);
+    },
   });
   const parent = { environmentId: EnvironmentId.make("local"), threadId: ThreadId.make("parent") };
   return { storage, parent };
@@ -29,11 +33,19 @@ describe("unconfirmed side chat source points", () => {
   it("drops a started selected fork while preserving the latest-point retry", () => {
     const { storage, parent } = setup();
     const selected = { ...parent, runId: RunId.make("selected") };
-    const latest = { targetThreadId: ThreadId.make("latest"), commandId: CommandId.make("latest-fork") };
+    const latest = {
+      targetThreadId: ThreadId.make("latest"),
+      commandId: CommandId.make("latest-fork"),
+    };
     const forks = makeUnconfirmedSideChatForks(storage);
     forks.write(parent, latest);
-    forks.write(selected, { targetThreadId: ThreadId.make("side"), commandId: CommandId.make("fork") });
-    expect(forks.readReusable(selected, () => ({ latestRun: {}, latestUserMessageAt: null }))).toBeNull();
+    forks.write(selected, {
+      targetThreadId: ThreadId.make("side"),
+      commandId: CommandId.make("fork"),
+    });
+    expect(
+      forks.readReusable(selected, () => ({ latestRun: {}, latestUserMessageAt: null })),
+    ).toBeNull();
     const reloaded = makeUnconfirmedSideChatForks(storage);
     expect(reloaded.readReusable(selected, () => null)).toBeNull();
     expect(reloaded.readReusable({ ...parent, runId: null }, () => null)).toEqual(latest);
