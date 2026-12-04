@@ -582,6 +582,7 @@ it("lets Escape close the narrow right panel instead of stopping the thread", as
     const [open, setOpen] = useState(true);
     useChatShortcuts({
       enabled: true,
+      ownsInput: () => true,
       keybindings: compileResolvedKeybindingsConfig([{ key: "escape", command: "thread.stop" }]),
       scriptKeybindings: [],
       getShortcutContext: () => shortcutContext,
