@@ -407,7 +407,7 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceEntries", (it) => {
               (yield* entries.search({ cwd, query: "index.ts", limit: 10 })).entries,
             ).toContainEqual({ path: "src/index.ts", kind: "file" });
             yield* entries.list({ cwd });
-            yield* entries.searchContents({
+            const contents = yield* entries.searchContents({
               cwd,
               query: "needle",
               limit: 10,
@@ -415,11 +415,13 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceEntries", (it) => {
               wholeWord: false,
               useRegex: false,
             });
+            expect(contents.matches.map((match) => match.path)).toEqual(["src/index.ts"]);
           }
-          expect(calls.mock.calls.map(([input]) => input.operation)).toEqual([
-            "WorkspaceSearchIndex.listGitIgnoredPaths",
-            "WorkspaceSearchIndex.listGitIgnoredPaths",
-          ]);
+          expect(
+            calls.mock.calls.filter(([input]) =>
+              input.operation.startsWith("WorkspaceRepositories."),
+            ),
+          ).toEqual([]);
         }),
     );
     it.effect("reuses repository membership across searches until t3.json changes", () =>
