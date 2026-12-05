@@ -70,7 +70,7 @@ function Workspace({ child }: { child: string | null }) {
         visible
         composerDraftTarget={parentRef}
         keybindings={[]}
-        configuredPreviewUrls={[]}
+        previewScripts={[]}
         workspaceMutationId={null}
         workspaceRevision={null}
         getShortcutContext={() => ({
