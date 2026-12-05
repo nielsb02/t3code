@@ -575,6 +575,11 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceEntries", (it) => {
         yield* writeTextFile(child, ".gitignore", "build/\n");
         yield* writeTextFile(child, "build/output.js");
         yield* writeTextFile(child, "src/index.ts");
+        yield* writeTextFile(child, ".gitignore", "build/\n\\[id\\]/\n");
+        yield* writeTextFile(child, "i/page.tsx");
+        yield* writeTextFile(child, "[id]/page.tsx");
+        yield* writeTextFile(child, "[id]/kept.tsx");
+        yield* git(child, ["--literal-pathspecs", "add", "-f", "i/page.tsx", "[id]/kept.tsx"]);
         const workspaceEntries = yield* WorkspaceEntries.WorkspaceEntries;
         const result = yield* workspaceEntries.list({ cwd, directoryPath: "projects/app" });
         expect(result.entries).toEqual(
@@ -583,6 +588,13 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceEntries", (it) => {
             { path: "projects/app/src", kind: "directory" },
           ]),
         );
+        expect(yield* workspaceEntries.list({ cwd, directoryPath: "projects/app/[id]" })).toEqual({
+          entries: [
+            { path: "projects/app/[id]/kept.tsx", kind: "file" },
+            { path: "projects/app/[id]/page.tsx", kind: "file", ignored: true },
+          ],
+          truncated: false,
+        });
       }),
     );
 

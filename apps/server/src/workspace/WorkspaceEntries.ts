@@ -766,7 +766,10 @@ export const make = Effect.gen(function* () {
         let batchLength = Infinity;
         for (const entry of entries) {
           if (!isGlobPath(entry.path)) continue;
-          const gitPath = entry.path.slice(gitPrefix.length);
+          const gitPath = path
+            .relative(gitRoot, path.join(realRoot, entry.path))
+            .split(path.sep)
+            .join("/");
           if (batchLength + gitPath.length > 16_000) {
             globBatches.push([]);
             batchLength = 0;
@@ -783,7 +786,7 @@ export const make = Effect.gen(function* () {
                   operation: "WorkspaceEntries.list",
                   command: "git",
                   args: ["rev-parse", "--show-prefix"],
-                  cwd: path.join(normalizedCwd, gitRoot),
+                  cwd: gitRoot,
                   allowNonZeroExit: true,
                   timeoutMs: 10_000,
                 })
@@ -815,7 +818,7 @@ export const make = Effect.gen(function* () {
                 "--",
                 ...batch,
               ],
-              cwd: path.join(normalizedCwd, gitRoot),
+              cwd: gitRoot,
               allowNonZeroExit: true,
               timeoutMs: 10_000,
               maxOutputBytes: 16 * 1024 * 1024,
@@ -835,7 +838,9 @@ export const make = Effect.gen(function* () {
               ignoredPaths.has(gitPath) ||
               ignoredFolders.some((folder) => `${gitPath}/`.startsWith(folder))
             ) {
-              ignored.add(gitPrefix + gitPath);
+              ignored.add(
+                path.relative(realRoot, path.join(gitRoot, gitPath)).split(path.sep).join("/"),
+              );
             }
           }
         }
