@@ -29,7 +29,7 @@ import {
   ChevronsUpDownIcon,
 } from "lucide-react";
 import * as Schema from "effect/Schema";
-import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { memo, type MouseEvent, useEffect, useRef, useState } from "react";
 import { useCodeViewFileReveal } from "./diffs/useCodeViewFileReveal";
 import { useCodeViewScrollRestore } from "./diffs/useCodeViewScrollRestore";
 import { useFilesystemReadAccess } from "~/state/filesystem";
@@ -76,7 +76,11 @@ import {
   resolveFileDiffPath,
 } from "../lib/diffRendering";
 import { PREFERRED_HIGHLIGHTER } from "../lib/syntaxHighlighting";
-import { areAllDiffFilesCollapsed, toggleAllDiffFiles } from "../lib/diffCollapse";
+import {
+  areAllDiffFilesCollapsed,
+  toggleAllDiffFiles,
+  withNewFilesFolded,
+} from "../lib/diffCollapse";
 import { LIVE_REFRESH_MIN_INTERVAL_MS, useLiveRefresh } from "../hooks/useLiveRefresh";
 import {
   useProject,
@@ -159,7 +163,9 @@ const DIFF_FILE_TREE_STORAGE_KEY = "t3code.diffFileTreeOpen";
 
 const EMPTY_COLLAPSED_DIFF_FILE_KEYS: ReadonlySet<string> = new Set();
 
-function DiffFileCollapseToggle({
+// The diff view calls its header slots again for every file whenever the panel renders;
+// memo keeps a file's header from rendering again while its own props are unchanged.
+const DiffFileCollapseToggle = memo(function DiffFileCollapseToggle({
   filePath,
   fileKey,
   collapsed,
@@ -210,9 +216,9 @@ function DiffFileCollapseToggle({
       )}
     </SharedTooltipTrigger>
   );
-}
+});
 
-function DiffFileHeaderSuffix({
+const DiffFileHeaderSuffix = memo(function DiffFileHeaderSuffix({
   filePath,
   workspaceRoot,
   hasStat,
@@ -232,12 +238,12 @@ function DiffFileHeaderSuffix({
       <span data-diff-copy-path className="inline-flex">
         <DiffFilePathCopyButton filePath={filePath} workspaceRoot={workspaceRoot} />
       </span>
-      {hasStat ? (
-        <DiffFileStatus error={error} truncated={truncated} retry={() => onRetry(filePath)} />
+      {hasStat && (error || truncated) ? (
+        <DiffFileStatus error={error} retry={() => onRetry(filePath)} />
       ) : null}
     </>
   );
-}
+});
 
 interface DiffPanelProps {
   repositories?: readonly WorkspaceDiffRepository[];
@@ -936,14 +942,26 @@ export default function DiffPanel({
   const storedCollapsedDiffFileKeys = useDiffPanelSessionStore((state) =>
     collapseScopeKey ? state.collapsedFileKeysByScopeKey[collapseScopeKey] : undefined,
   );
-  const collapsedDiffFileKeys = storedCollapsedDiffFileKeys ?? defaultCollapsedDiffFileKeys;
+  const knownDiffFileKeys = useDiffPanelSessionStore((state) =>
+    collapseScopeKey ? state.knownFileKeysByScopeKey[collapseScopeKey] : undefined,
+  );
+  const collapsedDiffFileKeys = withNewFilesFolded(
+    storedCollapsedDiffFileKeys,
+    knownDiffFileKeys,
+    defaultCollapsedDiffFileKeys,
+  );
   const updateCollapsedDiffFiles = (
     update: (current: ReadonlySet<string>) => ReadonlySet<string>,
   ) => {
     if (!collapseScopeKey) return;
     useDiffPanelSessionStore
       .getState()
-      .updateCollapsedFileKeys(collapseScopeKey, defaultCollapsedDiffFileKeys, update);
+      .updateCollapsedFileKeys(
+        collapseScopeKey,
+        diffFileKeys,
+        defaultCollapsedDiffFileKeys,
+        update,
+      );
   };
   const renderLoadingBoundary = () =>
     remainingFileCount > 0 ? (
