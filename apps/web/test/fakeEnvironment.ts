@@ -140,11 +140,8 @@ const makeServerConfig = (
   keybindings: DEFAULT_RESOLVED_KEYBINDINGS,
 });
 let baseServerConfig = makeServerConfig([CODEX_PROVIDER]);
-// A server only leaves threads out of the shell when it serves their families.
-const serverConfig = (): ServerConfig =>
-  threads.some((thread) => thread.olderSettled)
-    ? { ...baseServerConfig, shellThreadFamilies: true }
-    : baseServerConfig;
+// Capabilities belong to the session, independently of which fixtures its shell omits.
+const serverConfig = (): ServerConfig => ({ ...baseServerConfig, shellThreadFamilies: true });
 
 const project: OrchestrationProjectShell = {
   id: PROJECT_ID,
