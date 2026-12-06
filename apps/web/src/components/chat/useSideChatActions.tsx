@@ -5,6 +5,8 @@ import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environ
 import { selectThreadRightPanelState, useRightPanelStore } from "../../rightPanelStore";
 import { readThreadShell, useSideChats } from "../../state/entities";
 import { readEnvironmentScope } from "../../state/session";
+import { appAtomRegistry } from "../../rpc/atomRegistry";
+import { threadFamilies } from "../../state/threads";
 import { requestSideChatStart, subscribeSideChatStart } from "./sideChatActionBus";
 import { SideChatMenuItems } from "./SideChatMenu";
 import type { ChatShortcutCommands } from "./useChatShortcuts";
@@ -25,6 +27,17 @@ export function useSideChatActions(input: {
     activeEnvironmentBootstrapComplete,
     onStartSideChat,
   } = input;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- holds omitted side-chat rows for the parent while individual panel tabs mount and unmount
+  useEffect(() => {
+    if (!activeThreadRef || embedded || !isServerThread || !activeEnvironmentBootstrapComplete) {
+      return;
+    }
+    return threadFamilies.mount(
+      appAtomRegistry,
+      activeThreadRef.environmentId,
+      activeThreadRef.threadId,
+    );
+  }, [activeEnvironmentBootstrapComplete, activeThreadRef, embedded, isServerThread]);
   const sideChats = useSideChats(isServerThread && !embedded ? activeThreadRef : null);
   const knownSideChats = useRef<{ key: string; ids: ReadonlySet<ThreadId> } | null>(null);
   const sideChatTitlesById = new Map(sideChats.map((sideChat) => [sideChat.id, sideChat.title]));

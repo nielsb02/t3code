@@ -105,6 +105,7 @@ it("lets the Micro dial pick reasoning in the combined model picker", async () =
     );
   }
   await using screen = await render(<Picker />);
+  await screen.getByLabelText("Picked effort").click();
   await act(() => {
     executeMicroControl("composer-toggle");
     executeMicroControl("dial-clockwise");

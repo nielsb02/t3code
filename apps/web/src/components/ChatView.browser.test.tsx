@@ -516,7 +516,6 @@ it("a mounted thread view lets go of the thread structures it has replaced", asy
 
 it("selecting a side-chat tab focuses its composer and routes shortcuts to that thread", async () => {
   const parent = threadWithHistory("focus-parent", 1);
-  // The shell loaded by the file's first test stays; a family read serves side chats added later.
   const sideChat = (name: string) => ({
     ...threadWithHistory(name, 1),
     sideChatOf: parent.id,
