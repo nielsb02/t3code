@@ -200,8 +200,8 @@ it.effect("retains safe request context without leaking the webhook URL or neste
   }),
 );
 
-it.layer(NodeServices.layer)("Discord release CLI and workflow", (it) => {
-  it.effect("passes the published nightly body from the workflow to ordered sends", () =>
+it.layer(NodeServices.layer)("Discord release CLI", (it) => {
+  it.effect("passes published nightly notes to ordered sends", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const temp = yield* fs.makeTempDirectoryScoped({ prefix: "discord release " });
@@ -209,9 +209,21 @@ it.layer(NodeServices.layer)("Discord release CLI and workflow", (it) => {
       const publishedNotes = Array.from({ length: 50 }, () => notes).join("\n\n");
       yield* fs.writeFileString(file, publishedNotes);
       const requests: string[] = [];
-      yield* runCli([...cliArgs("prerelease"), "--release-notes-file", file]).pipe(
-        Effect.provide([configLayer, captureClient(requests)]),
-      );
+      yield* runCli([
+        "prerelease",
+        "--role-id",
+        latestAnnouncement.roleId,
+        "--release-name",
+        latestAnnouncement.releaseName,
+        "--release-version",
+        latestAnnouncement.version,
+        "--tag",
+        latestAnnouncement.tag,
+        "--release-url",
+        latestAnnouncement.releaseUrl.href,
+        "--release-notes-file",
+        file,
+      ]).pipe(Effect.provide([configLayer, captureClient(requests)]));
       const payloads = requests.map((request) => decodePayload(request));
       assert.ok(payloads.length > 2);
       assert.equal(
