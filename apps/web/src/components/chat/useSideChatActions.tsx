@@ -20,9 +20,7 @@ import { requestSideChatStart, subscribeSideChatStart } from "./sideChatActionBu
 import { SideChatMenuItems } from "./SideChatMenu";
 import type { ChatShortcutCommands } from "./useChatShortcuts";
 
-const PENDING_THREAD_FAMILY = Atom.make(
-  AsyncResult.initial<OrchestrationV2ThreadFamily, never>(),
-);
+const PENDING_THREAD_FAMILY = Atom.make(AsyncResult.initial<OrchestrationV2ThreadFamily, never>());
 
 export function useSideChatActions(input: {
   readonly environmentId: EnvironmentId;
