@@ -20,7 +20,7 @@ import { isListedThreadLineage } from "@t3tools/contracts";
 import * as Option from "effect/Option";
 import { Atom } from "effect/reactivity";
 
-import { resolveSidebarThreadStatus } from "./components/Sidebar.logic";
+import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 
 export type DesktopSidebarOrder = Pick<
   DesktopAppSessionListSuccess,
@@ -40,13 +40,13 @@ export function createDesktopSidebarOrderAtom() {
 
 /**
  * Collapses the sidebar's status model into the coarse set Micro Manager
- * shows. `resolveSidebarThreadStatus` is the single source of truth for what
+ * shows. `resolveThreadListStatus` is the single source of truth for what
  * the thread is doing; this only decides which of its states block the user.
  */
 export function desktopSessionStatus(
   thread: EnvironmentThreadShell,
 ): DesktopSessionSummary["status"] {
-  switch (resolveSidebarThreadStatus(thread)) {
+  switch (resolveThreadListStatus(thread)) {
     case "approval":
     case "input":
       return "blocked";
