@@ -23,6 +23,7 @@ import {
   selectThreadPanelOpen,
   type RightPanelSurface,
   useRightPanelStore,
+  withPullRequestUrlHost,
 } from "../../rightPanelStore";
 import { requestWorkspaceContentFocus, requestWorkspaceFocus } from "../../lib/workspaceFocus";
 import { setActivePreviewTab } from "../../previewStateStore";
@@ -315,7 +316,9 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
     if (hasWorkspaceRepositories) {
       useRightPanelStore.getState().open(activeThreadRef, "workspace-pull-requests");
     } else if (pullRequestPanelTarget !== null) {
-      useRightPanelStore.getState().openPullRequest(activeThreadRef, pullRequestPanelTarget);
+      useRightPanelStore
+        .getState()
+        .openPullRequest(activeThreadRef, withPullRequestUrlHost(pullRequestPanelTarget));
     }
   };
   const addPullRequestSurfaceStable = useStableCallback(addPullRequestSurface);
