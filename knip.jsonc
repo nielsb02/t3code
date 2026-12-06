@@ -137,7 +137,7 @@
     },
     "apps/mobile-nitro": {
       // Upstream invokes this release identity check from its workflow.
-      "entry": ["scripts/ios-release-identity.ts"],
+      "entry": ["src/index.tsx!", "scripts/ios-release-identity.ts"],
       // A ui primitive the trial's thread and PR screens adopt next; nothing renders it yet.
       "ignore": ["src/ui/EnvironmentConnectionNotice.tsx"],
     },
