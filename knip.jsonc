@@ -15,6 +15,9 @@
         ".github/scripts/mirror-play-apk.cjs",
         ".github/scripts/pr-limits.cjs",
         ".github/scripts/test-delta.cjs",
+        // Upstream release utilities retained while the fork owns its workflows.
+        ".github/scripts/mobile-ios-preview-record.cjs",
+        ".github/scripts/mobile-preview-comment.cjs",
       ],
       "vite": { "entry": [".github/**/*.test.cjs"] },
       "vitest": { "entry": [".github/**/*.test.cjs"] },
@@ -51,6 +54,7 @@
         // The fork runs these release utilities manually instead of upstream workflows.
         "build-cli-archive.ts",
         "resolve-nightly-release.ts",
+        "generate-release-notes.ts",
         "smoke-cli-archive.ts",
       ],
       "ignoreDependencies": ["esbuild"],
@@ -132,6 +136,8 @@
       "ignoreDependencies": ["@astrojs/check", "@t3tools/docs"],
     },
     "apps/mobile-nitro": {
+      // Upstream invokes this release identity check from its workflow.
+      "entry": ["scripts/ios-release-identity.ts"],
       // A ui primitive the trial's thread and PR screens adopt next; nothing renders it yet.
       "ignore": ["src/ui/EnvironmentConnectionNotice.tsx"],
     },
