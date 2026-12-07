@@ -15,7 +15,6 @@ import * as TestClock from "effect/testing/TestClock";
 import { ThreadId } from "@t3tools/contracts";
 import type {
   OrchestrationProjectShell,
-  ProjectId,
   OrchestrationV2ThreadShell,
   WorkspaceRepository,
   PullRequestReviewCapabilities,
