@@ -36,6 +36,8 @@ import {
 import { useOpenThreadFamily, useThreadLoadFailure } from "../ThreadRouteView";
 import { useAtomCommand } from "../../state/use-atom-command";
 import ChatView from "../ChatView";
+import { ComposerHandleContext } from "../../composerHandleContext";
+import { BackgroundThreadContext } from "./backgroundThread";
 import { Button } from "../ui/button";
 import { toastManager } from "../ui/toast";
 import { closeThreadFindIn } from "./threadFindStore";
