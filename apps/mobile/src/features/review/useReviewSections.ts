@@ -1,7 +1,7 @@
 import { useWorkspaceRepositories } from "../../state/use-workspace-repositories";
 import { useFocusEffect } from "@react-navigation/native";
-import { useCallback, useMemo } from "react";
-import { useAtomValue } from "@effect/atom-react";
+import { useCallback, useContext, useMemo } from "react";
+import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { resolveFilesystemReadAccess } from "@t3tools/client-runtime/state/filesystem";
 import {
   revisionedQuery,
@@ -122,6 +122,7 @@ export function useReviewSections(input: {
     [selectedEntries],
   );
 
+  const atomRegistry = useContext(RegistryContext);
   const diffPreviewQuery = (sourceKind: ReviewGitSectionKind) =>
     !hasDeclaredRepositories &&
     canReadFiles &&
@@ -272,6 +273,18 @@ export function useReviewSections(input: {
     if (selectedSection?.kind === "turn") {
       activeTurnDiff.refresh();
       return;
+    }
+    if (!hasDeclaredRepositories && environmentId !== undefined && selectedThreadCwd !== null) {
+      const refreshedKinds =
+        selectedSection?.kind === "working-tree" || selectedSection?.kind === "branch-range"
+          ? [selectedSection.kind]
+          : (["working-tree", "branch-range"] as const);
+      for (const sourceKind of refreshedKinds) {
+        reviewEnvironment.markDiffPreviewUserRefresh(atomRegistry, {
+          environmentId,
+          input: { cwd: selectedThreadCwd, sourceKind },
+        });
+      }
     }
     if (hasDeclaredRepositories) {
       workspace.refreshRepositories();

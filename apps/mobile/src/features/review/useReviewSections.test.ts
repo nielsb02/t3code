@@ -41,8 +41,9 @@ vi.mock("gt-react-native", async (importOriginal) => {
   const gt = await importOriginal<typeof import("gt-react-native")>();
   return { ...gt, useMessages: () => gt.mFallback };
 });
-vi.mock("@effect/atom-react", () => ({ useAtomValue: () => state.turnDiffs }));
+vi.mock("@effect/atom-react", () => ({ RegistryContext: {}, useAtomValue: () => state.turnDiffs }));
 vi.mock("react", () => ({
+  useContext: () => ({}),
   useCallback: <A>(callback: A) => callback,
   useEffect: (effect: () => void) => state.effects.push(effect),
   useMemo: <A>(factory: () => A) => factory(),

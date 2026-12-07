@@ -22,19 +22,18 @@ export function useWorkspaceDiff(
           .filter((repo) => repo.available)
           .map((repository) => {
             const baseRef = baseRefs[repository.cwd];
+            const target = {
+              environmentId,
+              input: {
+                cwd: repository.cwd,
+                ...(baseRef ? { baseRef } : {}),
+                ignoreWhitespace,
+              },
+            };
             return {
               repository,
-              atom: revisionedQuery(
-                reviewEnvironment.diffPreview({
-                  environmentId,
-                  input: {
-                    cwd: repository.cwd,
-                    ...(baseRef ? { baseRef } : {}),
-                    ignoreWhitespace,
-                  },
-                }),
-                mutationId,
-              ),
+              target,
+              atom: revisionedQuery(reviewEnvironment.diffPreview(target), mutationId),
             };
           })
       : [])();
@@ -57,8 +56,11 @@ export function useWorkspaceDiff(
       }),
     ))();
   const results = useAtomValue(collection);
-  const refresh = () => {
-    for (const { atom } of queries) registry.refresh(atom);
+  const refresh = (userInitiated = false) => {
+    for (const { atom, target } of queries) {
+      if (userInitiated) reviewEnvironment.markDiffPreviewUserRefresh(registry, target);
+      registry.refresh(atom);
+    }
   };
   return { results, refresh };
 }

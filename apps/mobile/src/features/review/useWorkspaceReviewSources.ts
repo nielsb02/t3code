@@ -17,14 +17,15 @@ export function useWorkspaceReviewSources(
       environmentId && enabled
         ? repositories
             .filter((repository) => repository.available)
-            .map((repository) => ({
-              repository,
-              lastSections: lastReviewGitSectionsAtom(environmentId, repository.cwd),
-              atom: reviewEnvironment.diffPreview({
-                environmentId,
-                input: { cwd: repository.cwd },
-              }),
-            }))
+            .map((repository) => {
+              const target = { environmentId, input: { cwd: repository.cwd } };
+              return {
+                repository,
+                target,
+                lastSections: lastReviewGitSectionsAtom(environmentId, repository.cwd),
+                atom: reviewEnvironment.diffPreview(target),
+              };
+            })
         : [],
     [environmentId, repositories, enabled],
   );
@@ -54,7 +55,10 @@ export function useWorkspaceReviewSources(
       ? `${failure.repository.path}: ${String(Cause.squash(failure.result.cause))}`
       : null;
   const refresh = useCallback(() => {
-    for (const { atom } of queries) appAtomRegistry.refresh(atom);
+    for (const { atom, target } of queries) {
+      reviewEnvironment.markDiffPreviewUserRefresh(appAtomRegistry, target);
+      appAtomRegistry.refresh(atom);
+    }
   }, [queries]);
   return {
     entries,
