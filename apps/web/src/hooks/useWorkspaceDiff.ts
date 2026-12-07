@@ -56,9 +56,9 @@ export function useWorkspaceDiff(
       }),
     ))();
   const results = useAtomValue(collection);
-  const refresh = () => {
+  const refresh = (userInitiated = false) => {
     for (const { atom, target } of queries) {
-      reviewEnvironment.markDiffPreviewUserRefresh(registry, target);
+      if (userInitiated) reviewEnvironment.markDiffPreviewUserRefresh(registry, target);
       registry.refresh(atom);
     }
   };

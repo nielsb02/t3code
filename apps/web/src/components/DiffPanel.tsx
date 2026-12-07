@@ -782,6 +782,10 @@ export default function DiffPanel({
   };
   const refreshPreviewQuery = branchDiffPreview.refresh;
   const refreshDiffFromUserAction = () => {
+    if (hasWorkspaceRepositories && selectedCommitSha === null) {
+      workspaceDiffQuery.refresh(true);
+      return;
+    }
     if (activeThread && branchDiffPreviewInput) {
       reviewEnvironment.markDiffPreviewUserRefresh(atomRegistry, {
         environmentId: activeThread.environmentId,
