@@ -37,7 +37,6 @@ import { useOpenThreadFamily, useThreadLoadFailure } from "../ThreadRouteView";
 import { useAtomCommand } from "../../state/use-atom-command";
 import ChatView from "../ChatView";
 import { ComposerHandleContext } from "../../composerHandleContext";
-import { BackgroundThreadContext } from "./backgroundThread";
 import { Button } from "../ui/button";
 import { toastManager } from "../ui/toast";
 import { closeThreadFindIn } from "./threadFindStore";
@@ -264,17 +263,15 @@ export default function SideThreadPane(props: {
           <T>Could not load this thread</T>
         </p>
       ) : (renderState === "loading" || renderState === "failed") && thread === null ? null : (
-        <BackgroundThreadContext value>
-          <ComposerHandleContext value={null}>
-            <ChatView
-              environmentId={parentRef.environmentId}
-              threadId={threadId}
-              routeKind="server"
-              embedded={props.parentPanel}
-              {...(isSideChat ? { onCloseSideChat: props.onClose } : {})}
-            />
-          </ComposerHandleContext>
-        </BackgroundThreadContext>
+        <ComposerHandleContext value={null}>
+          <ChatView
+            environmentId={parentRef.environmentId}
+            threadId={threadId}
+            routeKind="server"
+            embedded={props.parentPanel}
+            {...(isSideChat ? { onCloseSideChat: props.onClose } : {})}
+          />
+        </ComposerHandleContext>
       )}
     </div>
   );
