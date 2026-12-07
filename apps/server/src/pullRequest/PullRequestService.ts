@@ -1591,7 +1591,9 @@ export const make = Effect.gen(function* () {
   });
 
   const canonicalRef = <I extends PullRequestRef>(input: I) =>
-    resolveCanonicalRef(input).pipe(Effect.map(({ ref }) => ref));
+    input.workspace !== undefined
+      ? Effect.succeed(input)
+      : resolveCanonicalRef(input).pipe(Effect.map(({ ref }) => ref));
 
   // A failed read keeps the tools: their calls report the failure.
   const servesProject: PullRequestService["Service"]["servesProject"] = (projectId) =>

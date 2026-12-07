@@ -698,7 +698,10 @@ describe("compactItemBodies wire projection", () => {
     expect("resultOmitted" in compactedItem).toBe(false);
 
     const projection = {
-      thread: { id: base.threadId },
+      thread: {
+        id: base.threadId,
+        lineage: { rootThreadId: base.threadId, parentThreadId: null, relationshipToParent: null },
+      },
       runs: [],
       attempts: [],
       nodes: [],
@@ -781,7 +784,10 @@ describe("compactItemBodies wire projection", () => {
       capturedAt: at,
     };
     const projection = {
-      thread: { id: base.threadId },
+      thread: {
+        id: base.threadId,
+        lineage: { rootThreadId: base.threadId, parentThreadId: null, relationshipToParent: null },
+      },
       runs: [],
       attempts: [],
       nodes: [],
