@@ -1532,7 +1532,7 @@ export const make = Effect.gen(function* () {
             : repository;
         if (webRepository.toLowerCase() !== requestedRepository) continue;
       }
-      const api = registry.get(kind);
+      const api = yield* registry.get(kind);
       if (!api) {
         if (repositoryPath === undefined) continue;
         return yield* new PullRequestUnavailableError({ reason: "provider-unsupported" });
