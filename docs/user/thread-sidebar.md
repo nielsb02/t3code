@@ -113,6 +113,10 @@ knows the conversation up to the answer it started from. Its first message can
 use any model; with a different provider it receives the conversation as a
 [portable handoff](./portable-handoffs.md).
 
+Select a passage in an assistant answer and choose **Ask in side chat** to open a
+new side chat with the passage quoted in its composer. The quote stays unsent, and
+the parent thread's draft stays in place.
+
 You can also start with `/side` or `/btw` followed by a question. On mobile, open
 a side chat from the row above the composer.
 
