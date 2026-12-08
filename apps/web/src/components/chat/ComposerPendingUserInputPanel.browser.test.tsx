@@ -114,6 +114,7 @@ function PanelWithChatShortcuts({
 }) {
   useChatShortcuts({
     enabled: true,
+    ownsInput: () => true,
     keybindings: [],
     scriptKeybindings: [],
     getShortcutContext: () => ({
