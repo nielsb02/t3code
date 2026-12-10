@@ -1,5 +1,6 @@
 import { createContext, use, useEffect, useRef, type ReactNode } from "react";
 import { create } from "zustand";
+import { isElementOfAnyWindow } from "./lib/ownerWindow";
 
 import {
   ComposerHandleContext,
@@ -54,10 +55,9 @@ export function useChatPaneActive() {
 
 export function ownsChatPaneInput(key: string | null, target?: EventTarget | null): boolean {
   if (key === null) return true;
-  const targetKey =
-    typeof Element !== "undefined" && target instanceof Element
-      ? target.closest<HTMLElement>("[data-chat-pane-id]")?.dataset.chatPaneId
-      : undefined;
+  const targetKey = isElementOfAnyWindow(target)
+    ? target.closest<HTMLElement>("[data-chat-pane-id]")?.dataset.chatPaneId
+    : undefined;
   return (targetKey ?? useChatPaneFocusStore.getState().activeKey) === key;
 }
 
@@ -86,7 +86,7 @@ export function ChatPaneScope({
   }, [paneKey, composer, embedded]);
   const claim = (target: EventTarget | null) => {
     if (
-      target instanceof Element &&
+      isElementOfAnyWindow(target) &&
       target.closest<HTMLElement>("[data-chat-pane-id]")?.dataset.chatPaneId === paneKey
     )
       useChatPaneFocusStore.getState().activate(paneKey);

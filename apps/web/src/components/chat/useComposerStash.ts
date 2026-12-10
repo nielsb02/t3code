@@ -76,6 +76,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { isElementOfAnyWindow, useOwnerWindow } from "../../lib/ownerWindow";
 import { BackgroundThreadContext, HiddenThreadContext } from "./backgroundThread";
 import {
   isInsideComposerFloatingLayer,
@@ -877,6 +878,7 @@ export function useComposerStash(input: {
   const toggleStashMenuStable = useStableCallback(toggleStashMenu);
 
   const embedded = use(BackgroundThreadContext);
+  const view = useOwnerWindow();
   // Read at event time, so the scope registers once per mounted composer instead of
   // re-registering (and reshuffling capture-scope priority) whenever a guard flips.
   const handleStashShortcut = useStableCallback((event: KeyboardEvent) => {
@@ -886,16 +888,17 @@ export function useComposerStash(input: {
     event.stopPropagation();
     if (event.repeat) return;
     if (isCommandPaletteOpen() || isRevertingCheckpoint()) return;
-    if (isContextMenuOpen() || document.querySelector(OPEN_MODAL_DIALOG_SELECTOR) !== null) return;
-    if (!embedded && document.querySelector(OPEN_SHEET_SELECTOR) !== null) return;
+    if (isContextMenuOpen() || view.document.querySelector(OPEN_MODAL_DIALOG_SELECTOR) !== null)
+      return;
+    if (!embedded && view.document.querySelector(OPEN_SHEET_SELECTOR) !== null) return;
     if (
       embedded &&
       !isInsideComposerFloatingLayer(event.target) &&
-      !(event.target instanceof Element && event.target.closest("[data-side-chat-pane]"))
+      !(isElementOfAnyWindow(event.target) && event.target.closest("[data-side-chat-pane]"))
     )
       return;
     if (
-      event.target instanceof Element &&
+      isElementOfAnyWindow(event.target) &&
       isEditableFocused(event.target) &&
       event.target.closest('[data-testid="composer-editor"]') === null &&
       !isInsideRestingComposerControlScope(event.target)
@@ -928,11 +931,12 @@ export function useComposerStash(input: {
       { "composer.stash": handleStashShortcut },
       {
         capture: true,
+        view,
         context: readShortcutContext,
         when: (event) => ownsChatPaneInput(chatPaneKey, event.target),
       },
     );
-  }, [hiddenThread, chatPaneKey, handleStashShortcut, readShortcutContext]);
+  }, [hiddenThread, chatPaneKey, handleStashShortcut, readShortcutContext, view]);
 
   return {
     stashQueue,

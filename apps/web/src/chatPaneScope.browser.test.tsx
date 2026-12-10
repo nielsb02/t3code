@@ -115,5 +115,14 @@ describe("conversation pane input ownership", () => {
     expect(ownsChatPaneInput("parent", parentPopup)).toBe(true);
     expect(ownsChatPaneInput("child", parentPopup)).toBe(false);
     expect(ownsChatPaneInput("child", null)).toBe(true);
+    const frame = document.createElement("iframe");
+    document.body.append(frame);
+    using _frame = { [Symbol.dispose]: () => frame.remove() };
+    const frameDocument = frame.contentDocument;
+    if (!frameDocument) throw new Error("Missing frame document");
+    const poppedOutPane = frameDocument.createElement("div");
+    poppedOutPane.dataset.chatPaneId = "parent";
+    expect(ownsChatPaneInput("parent", poppedOutPane)).toBe(true);
+    expect(ownsChatPaneInput("child", poppedOutPane)).toBe(false);
   });
 });

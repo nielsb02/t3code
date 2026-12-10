@@ -3,6 +3,7 @@ import { useEffect, useEffectEvent } from "react";
 import { isRightPanelShortcutBlockedByContextMenu } from "../../shortcuts/rightPanelShortcuts";
 import { isCommandPaletteOpen } from "../../commandPaletteBus";
 import { resolveChatShortcutCommand, type ShortcutMatchContext } from "../../keybindings";
+import { isElementOfAnyWindow, useOwnerWindow } from "../../lib/ownerWindow";
 import { isTerminalCloseConfirmPending } from "../../lib/terminalCloseConfirm";
 import {
   preventRepeatedTerminalCloseShortcut,
@@ -61,8 +62,9 @@ interface ChatShortcutsInput {
  * act on the current render without re-registering on every change.
  */
 export function useChatShortcuts(input: ChatShortcutsInput) {
+  const view = useOwnerWindow();
   const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
-    if (event.target instanceof Element && event.target.closest("[data-keybinding-capture]")) {
+    if (isElementOfAnyWindow(event.target) && event.target.closest("[data-keybinding-capture]")) {
       return;
     }
     const ownsInput = input.ownsInput(event.target);
@@ -122,12 +124,12 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
       command === "rightPanel.toggle" ||
       command === "rightPanel.toggleMaximized" ||
       command === "terminal.toggle";
-    if (isBlockedByOpenLayer && document.querySelector(OPEN_LAYER) !== null) return;
+    if (isBlockedByOpenLayer && view.document.querySelector(OPEN_LAYER) !== null) return;
     // Escape dismisses any open layer, the narrow right panel sheet included, before it stops.
     if (
       command === "thread.stop" &&
       event.key === "Escape" &&
-      document.querySelector(TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR) !== null
+      view.document.querySelector(TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR) !== null
     )
       return;
     const run =
@@ -165,16 +167,16 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
   const findTarget: Pick<HTMLElement, "addEventListener" | "removeEventListener"> | null =
     input.embedded
       ? (input.composerElement?.closest<HTMLElement>("[data-side-chat-pane]") ?? null)
-      : window;
+      : view;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- attaches window shortcuts and pane-local find dismissal before the panel sheet handles Escape
   useEffect(() => {
     const onKeyDownCapture = (event: KeyboardEvent) => handleShortcut(event);
     const onKeyDown = (event: KeyboardEvent) => dismissFind(event);
-    window.addEventListener("keydown", onKeyDownCapture, true);
+    view.addEventListener("keydown", onKeyDownCapture, true);
     findTarget?.addEventListener("keydown", onKeyDown);
     return () => {
-      window.removeEventListener("keydown", onKeyDownCapture, true);
+      view.removeEventListener("keydown", onKeyDownCapture, true);
       findTarget?.removeEventListener("keydown", onKeyDown);
     };
-  }, [findTarget]);
+  }, [findTarget, view]);
 }
