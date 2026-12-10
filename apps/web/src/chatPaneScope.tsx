@@ -53,7 +53,7 @@ export function useChatPaneActive() {
   return useChatPaneFocusStore((state) => key === null || state.activeKey === key);
 }
 
-export function ownsChatPaneInput(key: string | null, target?: EventTarget | null): boolean {
+export function ownsChatPaneInput(key: string | null, target: EventTarget | null = null): boolean {
   if (key === null) return true;
   const targetKey = isElementOfAnyWindow(target)
     ? target.closest<HTMLElement>("[data-chat-pane-id]")?.dataset.chatPaneId
