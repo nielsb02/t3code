@@ -3315,7 +3315,7 @@ function ChatViewContent(props: ChatViewProps) {
   useChatShortcuts({
     embedded,
     composerElement: composerOverlayElement,
-    enabled: activeThreadId !== null && !backgroundThread,
+    enabled: activeThreadId !== null && (!backgroundThread || embedded),
     ownsInput: (target) => ownsChatPaneInput(routeThreadKey, target),
     keybindings,
     scriptKeybindings,

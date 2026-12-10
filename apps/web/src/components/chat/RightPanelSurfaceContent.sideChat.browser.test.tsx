@@ -1,4 +1,9 @@
-import { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import {
+  EnvironmentId,
+  ProviderInstanceId,
+  ThreadId,
+  type OrchestrationV2ThreadShell,
+} from "@t3tools/contracts";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { createRef, useState } from "react";
 import { act, render } from "../../../test/render";
@@ -19,10 +24,21 @@ import { RightPanelSurfaceContent } from "./RightPanelSurfaceContent";
 vi.mock("../ChatView", () => ({ default: PaneComposer }));
 vi.mock("../../state/entities", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../state/entities")>()),
-  useQuietThreadShell: () => ({
-    lineage: { parentThreadId: "parent", sideChat: true },
-    deletedAt: null,
-  }),
+  useQuietThreadShell: () => {
+    const lineage = {
+      rootThreadId: ThreadId.make("parent"),
+      parentThreadId: ThreadId.make("parent"),
+      relationshipToParent: null,
+      sideChat: true,
+    } satisfies OrchestrationV2ThreadShell["lineage"];
+    return {
+      lineage,
+      source: { lineage },
+      title: "Side chat",
+      deletedAt: null,
+      modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-6.1-sol" },
+    };
+  },
   useQuietThreadProjection: () => null,
 }));
 
