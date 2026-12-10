@@ -105,16 +105,12 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
     }
 
     const command = resolveChatShortcutCommand(event, keybindings, input.scriptKeybindings, {
-      ...(input.scriptKeybindings.length === 0
-        ? {
-            matchCommand: (candidate) =>
-              !ownsInput
-                ? SIDE_CHAT_PANE_COMMANDS.has(candidate)
-                : input.commands[candidate] !== undefined ||
-                  COMPOSER_SHORTCUT_COMMANDS.has(candidate) ||
-                  input.fallback(candidate) !== undefined,
-          }
-        : {}),
+      matchCommand: (candidate) =>
+        !ownsInput
+          ? SIDE_CHAT_PANE_COMMANDS.has(candidate)
+          : input.commands[candidate] !== undefined ||
+            COMPOSER_SHORTCUT_COMMANDS.has(candidate) ||
+            input.fallback(candidate) !== undefined,
       readContext: getShortcutContext,
     });
     if (!command || (!ownsInput && !SIDE_CHAT_PANE_COMMANDS.has(command))) return;
