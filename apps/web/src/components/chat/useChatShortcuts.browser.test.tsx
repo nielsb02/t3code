@@ -8,13 +8,13 @@ import { PopoverPopup } from "../ui/popover";
 import { composerFloatingLayerProps } from "./composerEventScope";
 import type { KeybindingCommand, ResolvedKeybindingsConfig } from "@t3tools/contracts";
 import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import { expect, it } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
 import { compileResolvedKeybindingsConfig } from "@t3tools/shared/keybindings";
 import { isPreviewFocused } from "~/lib/previewFocus";
 import { surfaceShortcutKey } from "~/lib/surfaceShortcutKey";
+import { OwnerWindowContext } from "~/lib/ownerWindow";
 import { render } from "../../../test/render";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import type { ChatComposerHandle } from "./ChatComposer";
@@ -261,10 +261,18 @@ it("stops its own thread from a thread pop-out window", async () => {
   function PopOut() {
     const [frame, setFrame] = useState<HTMLIFrameElement | null>(null);
     const body = frame?.contentDocument?.body;
+    const owner = frame?.contentWindow;
     return (
       <>
         <iframe title="Pop-out" sandbox="allow-same-origin" ref={setFrame} />
-        {body && createPortal(<SideChat toggles={[]} stops={stops} />, body)}
+        {body &&
+          owner &&
+          createPortal(
+            <OwnerWindowContext value={owner}>
+              <SideChat toggles={[]} stops={stops} />
+            </OwnerWindowContext>,
+            body,
+          )}
       </>
     );
   }
