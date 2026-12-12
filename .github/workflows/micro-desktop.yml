@@ -124,7 +124,7 @@ jobs:
 
       - name: Install desktop dependencies
         if: steps.plan.outputs.build == 'true'
-        run: vp install --filter=@t3tools/desktop... --filter=@t3tools/web... --filter=@t3tools/mobile... --filter=t3... --filter=@t3tools/scripts...
+        run: vp install --filter=@t3tools/desktop... --filter=@t3tools/web... --filter=@t3tools/mobile... --filter=t3... --filter=@t3tools/scripts... --filter=@t3tools/oxlint-plugin-t3code...
 
       - name: Verify the fork's tests and affected types
         if: steps.plan.outputs.build == 'true'
