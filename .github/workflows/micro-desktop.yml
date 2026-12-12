@@ -140,7 +140,7 @@ jobs:
           if [[ -n "$mobile" ]]; then
             (cd apps/mobile && vp test run $mobile)
           fi
-          vp run --filter @t3tools/contracts --filter @t3tools/shared --filter @t3tools/client-runtime --filter @t3tools/web --filter @t3tools/desktop --filter @t3tools/mobile --filter t3 typecheck
+          vp exec effect-tsgo vp check --no-fmt packages/contracts packages/shared packages/client-runtime apps/web apps/desktop apps/mobile apps/server
 
       - name: Setup Rust
         if: steps.plan.outputs.build == 'true'
