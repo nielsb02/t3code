@@ -90,7 +90,6 @@ const managedWorktreesDir = "/tmp/provider-turn-start-worktrees";
 const layerWorktreeLocation = (worktreesDir = managedWorktreesDir) =>
   Layer.mergeAll(
     Path.layer,
-    NodeCrypto.layer,
     Layer.mock(ServerConfig.ServerConfig)({
       worktreesDir,
       stateDir: "/tmp/provider-turn-start-state",
@@ -1105,6 +1104,7 @@ function makeLocalCommandHarness(input: {
         }),
       ),
     ),
+    Layer.provideMerge(NodeCrypto.layer),
   );
   return {
     layer,

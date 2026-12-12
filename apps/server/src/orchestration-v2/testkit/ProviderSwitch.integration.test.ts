@@ -50,7 +50,7 @@ import * as ProviderAdapterRegistry from "../ProviderAdapterRegistry.ts";
 
 import { makeProviderFailure } from "@t3tools/provider-core/server/failure";
 
-import { CLAUDE_MODEL_SELECTION, GROK_MODEL_SELECTION } from "./fixtures/shared.ts";
+import { CLAUDE_MODEL_SELECTION } from "./fixtures/shared.ts";
 
 import * as ProviderReplayHarness from "./ProviderReplayHarness.ts";
 
@@ -65,6 +65,10 @@ const threadId = ThreadId.make("thread:provider-switch");
 const projectId = ProjectId.make("project:provider-switch");
 
 const GROK_DRIVER = ProviderDriverKind.make("acp");
+const GROK_MODEL_SELECTION = {
+  instanceId: ProviderInstanceId.make("grok"),
+  model: "grok-build",
+} satisfies ModelSelection;
 
 interface CapturedTurn {
   readonly driver: ProviderDriverKind;
