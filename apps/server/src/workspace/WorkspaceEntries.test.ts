@@ -260,6 +260,31 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceEntries", (it) => {
         expect(images.entries).toEqual([]);
       }),
     );
+    it.effect("keeps glob case when searching a declared repository", () =>
+      Effect.gen(function* () {
+        const cwd = yield* makeTempDir({ git: true });
+        const path = yield* Path.Path;
+        yield* writeTextFile(cwd, "t3.json", '{"repositories":{"paths":["projects/CaseRepo"]}}');
+        yield* writeTextFile(cwd, ".gitignore", "projects/\n");
+        yield* writeTextFile(cwd, "projects/CaseRepo/README.md");
+        yield* writeTextFile(cwd, "projects/CaseRepo/src/Components/Button.tsx");
+        yield* git(path.join(cwd, "projects/CaseRepo"), ["init"]);
+        const entries = yield* WorkspaceEntries.WorkspaceEntries;
+        for (const query of ["*README*", "PROJECTS/caserepo/*README*"]) {
+          const result = yield* entries.search({ cwd, query, limit: 10, kind: "file" });
+          expect(result.entries).toEqual([{ path: "projects/CaseRepo/README.md", kind: "file" }]);
+        }
+        const result = yield* entries.search({
+          cwd,
+          query: "projects/CaseRepo/src/Components/*.tsx",
+          limit: 10,
+          kind: "file",
+        });
+        expect(result.entries).toEqual([
+          { path: "projects/CaseRepo/src/Components/Button.tsx", kind: "file" },
+        ]);
+      }),
+    );
     it.effect("refreshes the normalized root index when repository discovery fails", () =>
       Effect.gen(function* () {
         const cwd = yield* makeTempDir();
