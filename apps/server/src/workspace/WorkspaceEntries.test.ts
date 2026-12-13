@@ -260,6 +260,31 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceEntries", (it) => {
         expect(images.entries).toEqual([]);
       }),
     );
+    it.effect("keeps glob case when searching a declared repository", () =>
+      Effect.gen(function* () {
+        const cwd = yield* makeTempDir({ git: true });
+        const path = yield* Path.Path;
+        yield* writeTextFile(cwd, "t3.json", '{"repositories":{"paths":["projects/CaseRepo"]}}');
+        yield* writeTextFile(cwd, ".gitignore", "projects/\n");
+        yield* writeTextFile(cwd, "projects/CaseRepo/README.md");
+        yield* writeTextFile(cwd, "projects/CaseRepo/src/Components/Button.tsx");
+        yield* git(path.join(cwd, "projects/CaseRepo"), ["init"]);
+        const entries = yield* WorkspaceEntries.WorkspaceEntries;
+        for (const query of ["*README*", "PROJECTS/caserepo/*README*"]) {
+          const result = yield* entries.search({ cwd, query, limit: 10, kind: "file" });
+          expect(result.entries).toEqual([{ path: "projects/CaseRepo/README.md", kind: "file" }]);
+        }
+        const result = yield* entries.search({
+          cwd,
+          query: "projects/CaseRepo/src/Components/*.tsx",
+          limit: 10,
+          kind: "file",
+        });
+        expect(result.entries).toEqual([
+          { path: "projects/CaseRepo/src/Components/Button.tsx", kind: "file" },
+        ]);
+      }),
+    );
     it.effect("refreshes the normalized root index when repository discovery fails", () =>
       Effect.gen(function* () {
         const cwd = yield* makeTempDir();
@@ -756,6 +781,29 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceEntries", (it) => {
         expect((yield* search("*.{ts}")).toSorted()).toEqual(["src/foo{bar}.ts", "src/main.ts"]);
         expect(yield* search("src/{main}.ts")).toEqual(["src/main.ts"]);
         expect(yield* search("src/{foo{bar},notes}.md")).toEqual(["src/notes.md"]);
+      }),
+    );
+
+    it.effect("keeps the case of glob words, which fff matches case-sensitively", () =>
+      Effect.gen(function* () {
+        const cwd = yield* makeTempDir({ prefix: "t3code-workspace-glob-case-" });
+        yield* writeTextFile(cwd, "README.md");
+        yield* writeTextFile(cwd, "src/Components/Button.tsx");
+        yield* writeTextFile(cwd, "src/Components/Modal.tsx");
+        yield* writeTextFile(cwd, "src/index.ts");
+
+        const search = (query: string) =>
+          searchWorkspaceEntries({ cwd, query, limit: 10, kind: "file" }).pipe(
+            Effect.map((result) => result.entries.map((entry) => entry.path).toSorted()),
+          );
+
+        expect(yield* search("*README*")).toEqual(["README.md"]);
+        expect(yield* search("src/Components/*.tsx")).toEqual([
+          "src/Components/Button.tsx",
+          "src/Components/Modal.tsx",
+        ]);
+        expect(yield* search("*.TS")).toEqual(["src/index.ts"]);
+        expect(yield* search("Readme")).toEqual(["README.md"]);
       }),
     );
 

@@ -82,6 +82,7 @@ function Workspace({ child }: { child: string | null }) {
         }
         activeSurfaceId={child ? `thread:${child}` : null}
         threadRef={parentRef}
+        serverThreadRef={parentRef}
         environmentId={environmentId}
         visible
         composerDraftTarget={parentRef}

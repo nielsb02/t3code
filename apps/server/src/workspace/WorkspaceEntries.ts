@@ -29,11 +29,7 @@ import type {
 } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { isExplicitRelativePath, isNetworkPath, isWindowsAbsolutePath } from "@t3tools/shared/path";
-import {
-  normalizeSearchQuery,
-  scoreSubsequenceMatch,
-  PATH_QUERY_PREFIX_PATTERN,
-} from "@t3tools/shared/searchRanking";
+import { scoreSubsequenceMatch, PATH_QUERY_PREFIX_PATTERN } from "@t3tools/shared/searchRanking";
 
 import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
 import * as WorkspaceRepositories from "./WorkspaceRepositories.ts";
@@ -369,9 +365,8 @@ export const make = Effect.gen(function* () {
   const search: WorkspaceEntries["Service"]["search"] = Effect.fn("WorkspaceEntries.search")(
     function* (input) {
       const all = yield* members(input.cwd);
-      const query = normalizeSearchQuery(input.query, {
-        trimLeadingPattern: PATH_QUERY_PREFIX_PATTERN,
-      });
+      const normalizedQuery = input.query.trim().replace(PATH_QUERY_PREFIX_PATTERN, "");
+      const query = normalizedQuery.toLowerCase();
       const exactQuery = input.query.trim().replaceAll("\\", "/");
       const results = yield* Effect.forEach(
         all,
@@ -387,8 +382,8 @@ export const make = Effect.gen(function* () {
             const localQuery =
               repository.path !== "." &&
               (query === repositoryPrefix || query.startsWith(`${repositoryPrefix}/`))
-                ? query.slice(repositoryPrefix.length).replace(/^\//, "")
-                : query;
+                ? normalizedQuery.split("/").slice(repository.path.split("/").length).join("/")
+                : normalizedQuery;
             const result = yield* searchIndex.search(
               localQuery,
               input.limit,
