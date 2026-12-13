@@ -64,11 +64,6 @@ function trackPopupOwner(target: EventTarget | null) {
 
 const onPopupOwnerEvent = (event: Event) => trackPopupOwner(event.target);
 
-/** Whether a key event belongs to a side chat: pressed in its pane or in a popup it opened. */
-export function isSideChatShortcutTarget(target: EventTarget | null): boolean {
-  return sideChatOwnerFor(target) !== null;
-}
-
 /**
  * Whether a side chat's key was pressed in its pane or a composer popup. Its other popups,
  * such as a message menu, keep their keys: neither chat acts on them.
