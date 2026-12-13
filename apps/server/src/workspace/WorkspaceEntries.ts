@@ -382,7 +382,7 @@ export const make = Effect.gen(function* () {
             const localQuery =
               repository.path !== "." &&
               (query === repositoryPrefix || query.startsWith(`${repositoryPrefix}/`))
-                ? normalizedQuery.slice(repository.path.length).replace(/^\//, "")
+                ? normalizedQuery.split("/").slice(repository.path.split("/").length).join("/")
                 : normalizedQuery;
             const result = yield* searchIndex.search(
               localQuery,
