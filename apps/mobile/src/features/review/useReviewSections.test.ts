@@ -48,6 +48,13 @@ vi.mock("react", () => ({
   useEffect: (effect: () => void) => state.effects.push(effect),
   useMemo: <A>(factory: () => A) => factory(),
 }));
+vi.mock("../../state/preferences", () => ({
+  mobilePreferencesAtom: {},
+  saveMobilePreferences: {},
+}));
+vi.mock("../../state/use-atom-command", () => ({
+  useAtomCommand: () => vi.fn(async () => undefined),
+}));
 vi.mock("../../state/session", () => ({
   environmentSession: { sessionStateAtom: () => state.sessionAtom },
 }));
