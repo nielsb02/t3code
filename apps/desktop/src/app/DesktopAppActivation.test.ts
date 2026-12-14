@@ -56,9 +56,14 @@ function request(requestId: string, platform: NodeJS.Platform): DesktopAppActiva
   };
 }
 
-function startOkServer(target: ReturnType<typeof makeTarget>, userId: number | undefined) {
+function startOkServer(
+  target: ReturnType<typeof makeTarget>,
+  userId: number | undefined,
+  platform: NodeJS.Platform,
+) {
   return startDesktopAppControlServer({
     ...target,
+    platform,
     userId,
     handle: async (input) => ({
       version: 1,
@@ -110,6 +115,7 @@ describe("desktop app control server", () => {
         const target = makeTarget(NodePath.join(root, "userdata"), platform, userId);
         const server = await startDesktopAppControlServer({
           ...target,
+          platform,
           userId,
           cancel: () => undefined,
           onReclaimError: () => undefined,
@@ -176,6 +182,7 @@ describe("desktop app control server", () => {
         const received: MicroControlAction[] = [];
         const server = await startDesktopAppControlServer({
           ...target,
+          platform,
           userId,
           cancel: () => undefined,
           onReclaimError: () => undefined,
@@ -257,6 +264,7 @@ describe("desktop app control server", () => {
         const navigated: Array<{ environmentId: EnvironmentId; threadId: ThreadId }> = [];
         const server = await startDesktopAppControlServer({
           ...target,
+          platform,
           userId,
           cancel: () => undefined,
           onReclaimError: () => undefined,
@@ -322,8 +330,8 @@ describe("desktop app control server", () => {
       yield* Effect.promise(async () => {
         const root = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "t3-app-takeover-test-"));
         const target = makeTarget(NodePath.join(root, "userdata"), platform, userId);
-        const older = await startOkServer(target, userId);
-        await startOkServer(target, userId);
+        const older = await startOkServer(target, userId, platform);
+        await startOkServer(target, userId, platform);
 
         await older.close();
 

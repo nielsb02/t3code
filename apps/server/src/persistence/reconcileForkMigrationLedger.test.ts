@@ -3,7 +3,12 @@ import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";
 
-import { migrationManifest, runMigrations } from "./Migrations.ts";
+import {
+  BUILD_MIGRATION_HEAD,
+  checkMigrations,
+  migrationManifest,
+  runMigrations,
+} from "./Migrations.ts";
 
 const ledger = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
@@ -30,6 +35,15 @@ describe("fork migration ledger", () => {
       yield* sql`UPDATE effect_sql_migrations SET name = 'ReconcileForkThreadSchema' WHERE migration_id = 53`;
       yield* sql`INSERT INTO effect_sql_migrations (migration_id, name) VALUES (55, 'ReconcileForkReleaseSchema')`;
 
+      const before = yield* ledger;
+      const newerId = BUILD_MIGRATION_HEAD + 1;
+      yield* sql`INSERT INTO effect_sql_migrations (migration_id, name) VALUES (${newerId}, 'NewerV2Migration')`;
+      const rejected = yield* Effect.flip(runMigrations());
+      assert.include(rejected.message, `${newerId}_NewerV2Migration`);
+      assert.deepStrictEqual(yield* ledger, [...before, [newerId, "NewerV2Migration"]]);
+      yield* sql`DELETE FROM effect_sql_migrations WHERE migration_id = ${newerId}`;
+      assert.deepStrictEqual(yield* checkMigrations(), { latest: 54, preview: false });
+      assert.deepStrictEqual(yield* ledger, before);
       const executed = yield* runMigrations();
 
       assert.deepStrictEqual(executed.slice(0, 2), [
