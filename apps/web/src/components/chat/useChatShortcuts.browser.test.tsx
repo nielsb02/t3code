@@ -778,6 +778,7 @@ it("steps find matches with Mod+G and Mod+Shift+G from the find input", async ()
 function ChatWithFindBar(props: { branchOpens: string[]; steps: number[] }) {
   useChatShortcuts({
     enabled: true,
+    ownsInput: () => true,
     keybindings: [ctrl("g", "composer.branch", true)],
     scriptKeybindings: [],
     getShortcutContext: () => shortcutContext,

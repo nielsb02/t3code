@@ -91,7 +91,7 @@ async function sendDesktopAppActivationRequest(
     readonly userId: number | undefined;
     readonly request: DesktopAppActivationRequest;
   },
-  retryMs = input.request.platform === "darwin"
+  retryMs = input.request.type === "open-workspace" && input.request.platform === "darwin"
     ? MACOS_SOCKET_RECLAIM_INTERVAL_MS + SOCKET_RETRY_MS
     : 0,
 ): Promise<DesktopAppActivationResponse> {

@@ -115,6 +115,7 @@ describe("desktop app control server", () => {
         const target = makeTarget(NodePath.join(root, "userdata"), platform, userId);
         const server = await startDesktopAppControlServer({
           ...target,
+          platform,
           userId,
           cancel: () => undefined,
           onReclaimError: () => undefined,
@@ -181,6 +182,7 @@ describe("desktop app control server", () => {
         const received: MicroControlAction[] = [];
         const server = await startDesktopAppControlServer({
           ...target,
+          platform,
           userId,
           cancel: () => undefined,
           onReclaimError: () => undefined,
@@ -262,6 +264,7 @@ describe("desktop app control server", () => {
         const navigated: Array<{ environmentId: EnvironmentId; threadId: ThreadId }> = [];
         const server = await startDesktopAppControlServer({
           ...target,
+          platform,
           userId,
           cancel: () => undefined,
           onReclaimError: () => undefined,
