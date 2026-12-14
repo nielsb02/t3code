@@ -121,8 +121,9 @@
       "entry": [
         "src/epubPreviewMain.tsx!",
         "scripts/warm-dep-cache.ts",
-        // The fork runs this upstream release check manually.
+        // The fork runs these upstream release checks manually.
         "scripts/verify-built-boot.ts",
+        "scripts/verify-eager-chunks.ts",
         "test/fixtures/**/*.mjs",
       ],
       // UI component modules are copied and adapted as cohesive sets. Keep their
