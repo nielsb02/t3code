@@ -18,6 +18,18 @@ const upstreamRows = new Map([
   [53, { name: "PullRequestFilesViewed", migration: PullRequestFilesViewed }],
 ]);
 
+// Read-only startup checks must recognize the same released ledger that the writer repairs.
+export function reconciledForkMigrationHistory(
+  history: ReadonlyArray<{ readonly id: number; readonly name: string }>,
+) {
+  if (!history.some((row) => forkRows.get(row.id) === row.name)) return history;
+  return history.flatMap((row) => {
+    if (forkRows.get(row.id) !== row.name) return [row];
+    const upstream = upstreamRows.get(row.id);
+    return upstream === undefined ? [] : [{ id: row.id, name: upstream.name }];
+  });
+}
+
 export const reconcileForkMigrationLedger = Effect.fn("reconcileForkMigrationLedger")(function* () {
   const sql = yield* SqlClient.SqlClient;
   const tables = yield* sql`
