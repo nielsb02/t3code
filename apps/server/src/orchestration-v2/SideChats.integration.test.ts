@@ -17,9 +17,9 @@ import {
 } from "@t3tools/contracts";
 import {
   ProviderAdapterProtocolError,
-  type ProviderAdapterV2,
-  type ProviderAdapterV2Event,
-  type ProviderAdapterV2TurnInput,
+  type ProviderAdapter,
+  type ProviderAdapterEvent,
+  type ProviderAdapterTurnInput,
 } from "@t3tools/provider-core/server/ProviderAdapter";
 import { checkpointWorkspace } from "@t3tools/provider-testing/replayWorkspace";
 import * as DateTime from "effect/DateTime";
@@ -37,20 +37,20 @@ import * as ServerSettings from "../serverSettings.ts";
 import * as CommandReceiptStore from "./CommandReceiptStore.ts";
 import * as EventSink from "./EventSink.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
-import { CodexProviderCapabilitiesV2 } from "./Adapters/CodexAdapterV2.ts";
+import { CodexProviderCapabilities } from "./Adapters/CodexAdapter.ts";
 import * as Orchestrator from "./Orchestrator.ts";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import * as SideChatReactor from "./SideChatReactor.ts";
 import * as ThreadManagementService from "./ThreadManagementService.ts";
-import * as ProviderReplayHarness from "./testkit/ProviderReplayHarness.ts";
+import * as ProviderReplayHarness from "../../testkit/ProviderReplayHarness.ts";
 
 const driver = ProviderDriverKind.make("codex");
 const instanceId = ProviderInstanceId.make("codex-side-chats");
 const modelSelection = { instanceId, model: "side-chat-model" };
 // Portable forks keep the fake adapter free of native fork bookkeeping.
 const capabilities: OrchestrationV2ProviderCapabilities = {
-  ...CodexProviderCapabilitiesV2,
-  threads: { ...CodexProviderCapabilitiesV2.threads, canForkThread: false, canForkFromTurn: false },
+  ...CodexProviderCapabilities,
+  threads: { ...CodexProviderCapabilities.threads, canForkThread: false, canForkFromTurn: false },
 };
 const projectId = ProjectId.make("project:side-chats");
 const parentThreadId = ThreadId.make("thread:side-chats:parent");
@@ -71,7 +71,7 @@ function unsupported(detail: string) {
 function makeAdapter(input: {
   readonly captured: Ref.Ref<ReadonlyArray<CapturedTurn>>;
   readonly gates: Map<string, Deferred.Deferred<void>>;
-}): ProviderAdapterV2["Service"] {
+}): ProviderAdapter["Service"] {
   return {
     instanceId,
     driver,
@@ -79,19 +79,19 @@ function makeAdapter(input: {
     planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" }),
     openSession: (sessionInput) =>
       Effect.gen(function* () {
-        const events = yield* PubSub.unbounded<ProviderAdapterV2Event>();
+        const events = yield* PubSub.unbounded<ProviderAdapterEvent>();
         const now = yield* DateTime.now;
-        const turns = new Map<ProviderTurnId, ProviderAdapterV2TurnInput>();
-        const publish = (providerEvents: ReadonlyArray<ProviderAdapterV2Event>) =>
+        const turns = new Map<ProviderTurnId, ProviderAdapterTurnInput>();
+        const publish = (providerEvents: ReadonlyArray<ProviderAdapterEvent>) =>
           Effect.forEach(providerEvents, (event) => PubSub.publish(events, event), {
             discard: true,
           });
         const providerTurn = (
-          turn: ProviderAdapterV2TurnInput,
+          turn: ProviderAdapterTurnInput,
           id: ProviderTurnId,
           status: "running" | "completed" | "interrupted",
           at: DateTime.Utc,
-        ): ProviderAdapterV2Event => ({
+        ): ProviderAdapterEvent => ({
           type: "provider_turn.updated",
           driver,
           providerTurn: {
@@ -107,10 +107,10 @@ function makeAdapter(input: {
           },
         });
         const terminal = (
-          turn: ProviderAdapterV2TurnInput,
+          turn: ProviderAdapterTurnInput,
           id: ProviderTurnId,
           status: "completed" | "interrupted",
-        ): ProviderAdapterV2Event => ({
+        ): ProviderAdapterEvent => ({
           type: "turn.terminal",
           driver,
           providerThreadId: turn.providerThread.id,
