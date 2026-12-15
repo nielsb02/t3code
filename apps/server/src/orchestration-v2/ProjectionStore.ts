@@ -12453,7 +12453,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       t.deleted_at IS NULL
       AND t.archived_at IS NULL
       AND ${indexedField("$.lineage.relationshipToParent")} IS NOT 'subagent'
-      AND ${indexedField("$.lineage.sideChat")} IS NOT 1
+      AND COALESCE(${indexedField("$.lineage.sideChat")}, ${indexedField("$.sideChat")}) IS NOT 1
     `;
 
     const getAgentAwarenessSnapshot = Effect.fn("ProjectionStore.getAgentAwarenessSnapshot")(
