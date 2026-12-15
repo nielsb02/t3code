@@ -482,11 +482,11 @@ describe("PullRequestSyncReactor", () => {
         Effect.gen(function* () {
           const fixture = yield* makeHarness({
             threads: [
-              makeThread("unavailable", { pullRequests: [makeLink(7)] }),
-              makeThread("available", { pullRequests: [makeLink(7)] }),
+              makeThread("a-unavailable", { pullRequests: [makeLink(7)] }),
+              makeThread("z-available", { pullRequests: [makeLink(7)] }),
             ],
             summary: (input) =>
-              input.workspace?.threadId === "available"
+              input.workspace?.threadId === "z-available"
                 ? Effect.succeed(makeSummary(input, { state: "merged", mergedAt: NOW }))
                 : Effect.fail(
                     new PullRequestOperationError({
@@ -503,18 +503,18 @@ describe("PullRequestSyncReactor", () => {
                 .map((command) => [command.threadId, command.snapshot.state])
                 .sort(([a], [b]) => a!.localeCompare(b!)),
               [
-                ["available", "merged"],
-                ["unavailable", "merged"],
+                ["a-unavailable", "merged"],
+                ["z-available", "merged"],
               ],
             );
             assert.deepStrictEqual(
               (yield* Ref.get(fixture.summaryCalls)).map((ref) => ref.workspace?.threadId),
-              [ThreadId.make("unavailable"), ThreadId.make("available")],
+              [ThreadId.make("a-unavailable"), ThreadId.make("z-available")],
             );
             assert.strictEqual((yield* Ref.get(fixture.stackCalls)).length, 1);
             assert.strictEqual(
               (yield* Ref.get(fixture.stackCalls))[0]?.workspace?.threadId,
-              "available",
+              "z-available",
             );
           }).pipe(Effect.provide(fixture.layer));
         }),
