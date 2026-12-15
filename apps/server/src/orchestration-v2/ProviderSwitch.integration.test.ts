@@ -34,25 +34,25 @@ import * as Ref from "effect/Ref";
 
 import * as Stream from "effect/Stream";
 
-import { ClaudeBackgroundWorkBlocksQueryReplacementError } from "../src/orchestration-v2/Adapters/ClaudeAdapter.ts";
+import { ClaudeBackgroundWorkBlocksQueryReplacementError } from "./Adapters/ClaudeAdapter.ts";
 
 import { AcpProviderCapabilities } from "@t3tools/provider-acp/server/adapter";
 
-import * as EventSink from "../src/orchestration-v2/EventSink.ts";
+import * as EventSink from "./EventSink.ts";
 
-import * as ContextHandoffService from "../src/orchestration-v2/ContextHandoffService.ts";
+import * as ContextHandoffService from "./ContextHandoffService.ts";
 
-import * as Orchestrator from "../src/orchestration-v2/Orchestrator.ts";
+import * as Orchestrator from "./Orchestrator.ts";
 
-import * as EffectWorker from "../src/orchestration-v2/EffectWorker.ts";
+import * as EffectWorker from "./EffectWorker.ts";
 
-import * as ProviderAdapterRegistry from "../src/orchestration-v2/ProviderAdapterRegistry.ts";
+import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 
 import { makeProviderFailure } from "@t3tools/provider-core/server/failure";
 
-import { CLAUDE_MODEL_SELECTION } from "./fixtures/shared.ts";
+import { CLAUDE_MODEL_SELECTION } from "../../testkit/fixtures/shared.ts";
 
-import * as ProviderReplayHarness from "./ProviderReplayHarness.ts";
+import * as ProviderReplayHarness from "../../testkit/ProviderReplayHarness.ts";
 
 import { checkpointWorkspace } from "@t3tools/provider-testing/replayWorkspace";
 
