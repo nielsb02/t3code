@@ -8,8 +8,10 @@ import { useThreadActions } from "../../hooks/useThreadActions";
 import { useClientSettings } from "../../hooks/useSettings";
 import { readLocalApi } from "../../localApi";
 import { useArchivedThreadSnapshots } from "../../lib/archivedThreadsState";
+import { useAtomValue } from "@effect/atom-react";
+import { environmentThreadShells } from "../../state/threads";
 import { useRightPanelStore } from "../../rightPanelStore";
-import { useThreadShells, waitForThreadShell } from "../../state/entities";
+import { waitForThreadShell } from "../../state/entities";
 import { formatRelativeTimeLabel } from "../../timestampFormat";
 import { MenuItem, MenuSeparator, MenuSub, MenuSubPopup, MenuSubTrigger } from "../ui/menu";
 import { toastManager } from "../ui/toast";
@@ -42,7 +44,7 @@ function ClosedSideChats(props: { readonly parentRef: ScopedThreadRef }) {
   const gt = useGT();
   const environmentIds = (() => [parentRef.environmentId])();
   const { snapshots, isLoading, error } = useArchivedThreadSnapshots(environmentIds);
-  const live = useThreadShells();
+  const live = useAtomValue(environmentThreadShells.threadShellsAtom);
   const { unarchiveThread, deleteThread } = useThreadActions();
   const confirmThreadDelete = useClientSettings((settings) => settings.confirmThreadDelete);
   const archived = snapshots.flatMap(({ environmentId, snapshot }) =>

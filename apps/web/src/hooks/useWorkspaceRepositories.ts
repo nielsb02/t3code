@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import { useMessages } from "gt-react";
 import type { EnvironmentId, WorkspaceRepository } from "@t3tools/contracts";
 import * as Option from "effect/Option";
 import { AsyncResult, Atom } from "effect/reactivity";
@@ -23,6 +24,7 @@ export function useWorkspaceRepositories(input: {
   mutationId: string | null;
   enabled: boolean;
 }) {
+  const m = useMessages();
   const { environmentId, cwd, mutationId, enabled } = input;
   const query = useEnvironmentQuery(
     enabled && environmentId !== null && cwd !== null
@@ -63,7 +65,7 @@ export function useWorkspaceRepositories(input: {
         return {
           repository,
           status: Option.getOrNull(AsyncResult.value(result)),
-          error: result._tag === "Failure" ? formatEnvironmentQueryError(result.cause) : null,
+          error: result._tag === "Failure" ? formatEnvironmentQueryError(result.cause, m) : null,
           isPending: result.waiting,
         };
       }),
