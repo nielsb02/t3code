@@ -42,6 +42,8 @@ import * as Path from "effect/Path";
 
 import * as Schema from "effect/Schema";
 
+import * as ProjectStore from "./ProjectStore.ts";
+import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ServerConfig from "../config.ts";
 
 import * as GitWorkflow from "../git/GitWorkflowService.ts";
@@ -1005,6 +1007,7 @@ function makeLocalCommandHarness(input: {
   const layer = ProviderTurnStart.layer.pipe(
     Layer.provide(
       Layer.mergeAll(
+        ProjectStore.layer.pipe(Layer.provide(SqlitePersistence.layerMemory)),
         BackgroundCompactionService.layer,
         Layer.mock(ContextHandoffService.ContextHandoffServiceV2)({
           prepareProviderHandoff,

@@ -1,4 +1,5 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
+import { useMessages } from "gt-react";
 import type { EnvironmentId } from "@t3tools/contracts";
 import * as Option from "effect/Option";
 import { AsyncResult, Atom } from "effect/reactivity";
@@ -15,6 +16,7 @@ export function useWorkspaceDiff(
   ignoreWhitespace: boolean,
   mutationId?: string | null,
 ) {
+  const m = useMessages();
   const registry = useContext(RegistryContext);
   const queries = (() =>
     environmentId
@@ -50,7 +52,7 @@ export function useWorkspaceDiff(
               : result._tag === "Failure"
                 ? (Option.getOrNull(result.previousSuccess)?.timestamp ?? 0)
                 : 0,
-          error: result._tag === "Failure" ? formatEnvironmentQueryError(result.cause) : null,
+          error: result._tag === "Failure" ? formatEnvironmentQueryError(result.cause, m) : null,
           isPending: result._tag === "Initial" || result.waiting,
         };
       }),

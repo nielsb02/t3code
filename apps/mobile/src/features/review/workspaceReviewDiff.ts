@@ -1,4 +1,5 @@
-import { m, type MessageResolver } from "../../i18n/messages";
+import { mSource } from "gt-react-native";
+import type { MessageResolver } from "../../i18n/messages";
 import { buildReviewParsedDiff, type ReviewParsedDiff } from "./reviewModel";
 
 export interface WorkspaceReviewDiff {
@@ -10,7 +11,7 @@ export interface WorkspaceReviewDiff {
 export function buildWorkspaceReviewDiff(
   entries: readonly WorkspaceReviewDiff[],
   cacheScope: string,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): ReviewParsedDiff {
   const files: Extract<ReviewParsedDiff, { kind: "files" }>["files"][number][] = [];
   const notices: string[] = [];

@@ -1,5 +1,6 @@
 import { msg, useGT, useMessages } from "gt-react";
-import { m, type MessageResolver } from "../i18n/messages";
+import { mSource } from "gt-react";
+import type { MessageResolver } from "../i18n/messages";
 import type { WorkspaceRepository, VcsStatusResult } from "@t3tools/contracts";
 import { FolderGit2Icon } from "lucide-react";
 
@@ -72,7 +73,7 @@ function repositoryStatusLabel(
   available: boolean,
   status: VcsStatusResult | null,
   error: string | null,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): string {
   if (!available) return resolve(msg("Unavailable"));
   if (error) return resolve(msg("Status unavailable"));

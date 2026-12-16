@@ -39,7 +39,7 @@ vi.mock("@t3tools/client-runtime/state/thread-checkpoints", async (original) => 
 }));
 vi.mock("gt-react-native", async (importOriginal) => {
   const gt = await importOriginal<typeof import("gt-react-native")>();
-  return { ...gt, useMessages: () => gt.mFallback };
+  return { ...gt, useMessages: () => gt.mSource };
 });
 vi.mock("@effect/atom-react", () => ({ RegistryContext: {}, useAtomValue: () => state.turnDiffs }));
 vi.mock("react", () => ({

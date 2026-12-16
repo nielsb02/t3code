@@ -1,5 +1,6 @@
 import { T, msg, useGT, useMessages } from "gt-react";
-import { m, type MessageResolver } from "../../i18n/messages";
+import { mSource } from "gt-react";
+import type { MessageResolver } from "../../i18n/messages";
 import { useAtomValue } from "@effect/atom-react";
 import { executeAtomQuery, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import {
@@ -26,7 +27,7 @@ import {
 
 function readContents(
   result: AsyncResult.AsyncResult<ProjectReadFileResult, unknown>,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): string {
   if (result._tag === "Failure") {
     const error = Cause.squash(result.cause);
