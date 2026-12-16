@@ -184,7 +184,7 @@ side chat; settling or archiving its parent closes it. The archive reactor does
 not duplicate deletion. The locked delete cascade includes historical nested
 side chats, although new nesting is refused across clients and server.
 
-Side chats receive one capped context frame per native conversation. A provider
+Side chats receive one capped context frame per native conversation. Explicit fresh-context turns keep the side-chat identity guidance without the old history. A provider
 switch keeps the side-chat guidance without replaying the original live digest.
 Bring back leaves the
 parent asleep and applies with its next message; active work, a nonempty queue,

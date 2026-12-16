@@ -385,9 +385,13 @@ describe("Regressions: Provider Switch & Fork Recovery", () => {
         ),
         Story.emit(Provider.turnCompleted(promoted)),
 
-        // /clear retires the active side-chat handoff so fresh context starts cleanly.
+        // /clear retires old history; the fork still frames a new native side-chat conversation.
         Story.when(Thread.send(side, "fresh start", { freshContext: true })),
-        Story.turnStarts(side, "fresh start", { provider: claude }),
+        Story.turnStarts(
+          side,
+          /^(?![\s\S]*(?:PARENT_DECISION_ALPHA|PARENT_TURN_TWO|SIDE_ANSWER_BETA))You are in a side chat beside the main thread\.[\s\S]*fresh start$/,
+          { provider: claude },
+        ),
         Story.emit(Provider.turnCompleted(side)),
         Story.projection(side, (p) => {
           const manual = p.contextHandoffs.find((h) => h.strategy === "manual_context");
