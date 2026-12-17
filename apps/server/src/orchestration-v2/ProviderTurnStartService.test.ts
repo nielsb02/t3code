@@ -68,7 +68,8 @@ import * as EventSink from "./EventSink.ts";
 
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 
-import { CodexProviderCapabilities } from "./Adapters/CodexAdapter.ts";
+import * as DelegateLaunches from "./DelegateLaunches.ts";
+import { CodexProviderCapabilities } from "./Adapters/CodexAdapterSupport.ts";
 
 import * as ProjectionStore from "./ProjectionStore.ts";
 
@@ -1009,6 +1010,7 @@ function makeLocalCommandHarness(input: {
       Layer.mergeAll(
         ProjectStore.layer.pipe(Layer.provide(SqlitePersistence.layerMemory)),
         BackgroundCompactionService.layer,
+        Layer.mock(DelegateLaunches.DelegateLaunches)({ finish: () => Effect.void }),
         Layer.mock(ContextHandoffService.ContextHandoffServiceV2)({
           prepareProviderHandoff,
         }),
