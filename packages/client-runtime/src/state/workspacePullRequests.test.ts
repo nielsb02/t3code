@@ -16,6 +16,7 @@ import * as SubscriptionRef from "effect/SubscriptionRef";
 import * as Layer from "effect/Layer";
 import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
 import { vi } from "vite-plus/test";
+import * as SessionAtoms from "./session.ts";
 import {
   PrimaryConnectionTarget,
   AVAILABLE_CONNECTION_STATE,
@@ -35,28 +36,6 @@ import * as PullRequestDiffLoader from "./pullRequestDiffHttp.ts";
 import { EnvironmentQueryStore } from "./queryPersistence.ts";
 import * as EnvironmentSessions from "./environmentSessions.ts";
 import * as PullRequestRefreshes from "./pullRequestRefreshes.ts";
-
-vi.mock("./session.ts", () => ({
-  createEnvironmentSessionAtoms: () => ({
-    sessionStateAtom: grantedSessions,
-    initialConfigValueAtom: initialConfigs,
-  }),
-}));
-const initialConfigs = Atom.family((_id: EnvironmentId) => Atom.make<unknown>(null));
-const grantedSessions = Atom.family((_id: EnvironmentId) =>
-  Atom.make<AsyncResult.AsyncResult<AuthSessionState>>(
-    AsyncResult.success({
-      authenticated: true,
-      auth: {
-        policy: "remote-reachable" as const,
-        bootstrapMethods: [],
-        sessionMethods: [],
-        sessionCookieName: "test",
-      },
-      scopes: [AuthSourceControlWriteScope],
-    }),
-  ),
-);
 
 const trustedRouting = {
   get: () => Effect.succeed("read-write" as const),
@@ -361,6 +340,28 @@ it.live("invalidates every origin thread scope after a routed PR mutation", () =
 it.effect("keeps workspace reads and cached edits isolated to their thread", () =>
   Effect.scoped(
     Effect.gen(function* () {
+      const grantedSessions = Atom.family((_id: EnvironmentId) =>
+        Atom.make<AsyncResult.AsyncResult<AuthSessionState>>(
+          AsyncResult.success({
+            authenticated: true,
+            auth: {
+              policy: "remote-reachable" as const,
+              bootstrapMethods: [],
+              sessionMethods: [],
+              sessionCookieName: "test",
+            },
+            scopes: [AuthSourceControlWriteScope],
+          }),
+        ),
+      );
+
+      const realSessions = SessionAtoms.createEnvironmentSessionAtoms;
+      using _sessions = vi
+        .spyOn(SessionAtoms, "createEnvironmentSessionAtoms")
+        .mockImplementation((runtime) => ({
+          ...realSessions(runtime),
+          sessionStateAtom: grantedSessions,
+        }));
       const client = {
         [WS_METHODS.pullRequestsSubscribeRefreshes]: () => Stream.never,
         [WS_METHODS.pullRequestsDetail]: (input: PullRequestRef) =>
