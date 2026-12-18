@@ -486,7 +486,11 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
       </PopoverTrigger>
       <PopoverPopup
         {...(props.isComposerOwned ? composerFloatingLayerProps : {})}
+<<<<<<< HEAD
         data-micro-dial-popup={props.isComposerOwned ? "model" : undefined}
+=======
+        aria-label={gt`Choose model`}
+>>>>>>> refs/tags/v0.1.17-nightly.20261217.6386
         ref={(popup) => {
           popupRef.current = popup;
           const unlock = lockBackgroundScroll(popup);
