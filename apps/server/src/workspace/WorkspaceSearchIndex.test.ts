@@ -1147,8 +1147,14 @@ it.live("fills missing shared ancestors even when a listed parent follows its ch
       waitForIndexReady: async () => ({ ok: true, value: true }),
       getScanProgressAsync: async () => ({ ok: true, value: { isScanning: false } }),
       watchAsync: async () => ({ ok: true, value: () => undefined }),
-      directorySearchAsync: async () => ({ ok: true, value: { items: [] } }),
-      mixedSearchAsync: async () => ({ ok: true, value: { items, totalMatched: items.length } }),
+      directorySearchAsync: async () => ({
+        ok: true,
+        value: { items: [], scores: [], totalMatched: 0 },
+      }),
+      mixedSearchAsync: async () => ({
+        ok: true,
+        value: { items, scores: items.map(() => score(1)), totalMatched: items.length },
+      }),
     } as unknown as FileFinder;
     const index = yield* WorkspaceSearchIndex.make(cwd).pipe(
       Effect.provideService(WorkspaceSearchIndex.FileFinderCreate, () => ({
