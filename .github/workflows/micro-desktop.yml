@@ -22,8 +22,12 @@ concurrency:
 jobs:
   release:
     if: github.repository == 'nielsb02/t3code'
-    # Apple Speech is built with the macOS 26 SDK.
-    runs-on: macos-26
+    # The macOS 26 arm64 pool has repeatedly failed before assigning a runner.
+    # The standard macOS 15 arm64 image also ships Xcode 26; the host OS does
+    # not lower the Apple Speech helper's arm64-apple-macos26.0 target.
+    runs-on: macos-15
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
@@ -113,6 +117,18 @@ jobs:
           else
             echo 'build=false' >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Verify the Apple Silicon macOS 26 build toolchain
+        if: steps.plan.outputs.build == 'true'
+        run: |
+          set -euo pipefail
+          [[ "$(uname -m)" == arm64 ]] || { echo 'Expected the standard Apple Silicon runner' >&2; exit 1; }
+          xcodebuild -version
+          sdk="$(xcrun --sdk macosx --show-sdk-version)"
+          python3 - "$sdk" <<'PYSDK'
+          import sys
+          assert int(sys.argv[1].split(".")[0]) >= 26, "Apple Speech requires the macOS 26 SDK"
+          PYSDK
 
       - name: Setup Vite+
         if: steps.plan.outputs.build == 'true'
