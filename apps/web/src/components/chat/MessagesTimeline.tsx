@@ -1,8 +1,5 @@
-<<<<<<< HEAD
 import { ownsChatPaneInput, useChatPaneKey } from "../../chatPaneScope";
-=======
 import type { ProviderMentionSkill } from "@t3tools/client-runtime/providerSkills";
->>>>>>> refs/tags/v0.1.17-nightly.20261217.6386
 import { readAloudController } from "../../speech/readAloud";
 import { setReadAloudRevealer } from "../../speech/readAloudHighlight";
 import { readAloudSourceAt } from "../../speech/readAloudHighlight";

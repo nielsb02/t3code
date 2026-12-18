@@ -888,16 +888,12 @@ export const make = Effect.gen(function* () {
               !ignoredEntry && slash >= 0;
               slash = gitPath.indexOf("/", slash + 1)
             ) {
-<<<<<<< HEAD
-              ignored.add(
-                path.relative(realRoot, path.join(gitRoot, gitPath)).split(path.sep).join("/"),
-              );
-=======
               ignoredEntry = ignoredPaths.has(gitPath.slice(0, slash + 1));
             }
             if (ignoredEntry) {
-              ignored.add(gitPrefix + gitPath);
->>>>>>> refs/tags/v0.1.17-nightly.20261217.6386
+              ignored.add(
+                path.relative(realRoot, path.join(gitRoot, gitPath)).split(path.sep).join("/"),
+              );
             }
           }
         }

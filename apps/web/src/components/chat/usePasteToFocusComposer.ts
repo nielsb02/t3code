@@ -1,9 +1,5 @@
-<<<<<<< HEAD
 import { ownsChatPaneInput, useChatPaneKey } from "../../chatPaneScope";
-import { pasteTextToFocusComposer, shouldRedirectInputToComposer } from "./composerFocusRedirect";
-=======
 import { shouldPasteToFocusComposer, shouldRedirectInputToComposer } from "./composerFocusRedirect";
->>>>>>> refs/tags/v0.1.17-nightly.20261217.6386
 import { isPasteAsTextShortcut } from "@t3tools/client-runtime/text-paste";
 import { useEffect, useRef } from "react";
 import { isMacPlatform } from "../../lib/utils";
