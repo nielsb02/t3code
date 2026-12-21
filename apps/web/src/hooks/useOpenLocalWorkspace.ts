@@ -14,7 +14,11 @@ import { readDesktopSessionSnapshot } from "../state/desktopSessions";
 import { buildThreadRouteParams } from "../threadRoutes";
 import { newProjectId } from "../lib/utils";
 import { readProjects, readThreadShell, waitForProject } from "../state/entities";
-import { useEnvironments, useEnvironment } from "../state/environments";
+import {
+  readEnvironment,
+  useEnvironmentConnectedWithConfig,
+  useEnvironments,
+} from "../state/environments";
 import { localEnvironmentIdAtom } from "../state/primaryEnvironment";
 import { projectEnvironment } from "../state/projects";
 import { useEnvironmentShellHasSnapshot } from "../state/shell";
@@ -33,17 +37,15 @@ export function useOpenLocalWorkspace() {
   const navigate = useNavigate();
   const { environments } = useEnvironments();
   const m = useMessages();
-  const localEnvironment = useEnvironment(useAtomValue(localEnvironmentIdAtom));
+  const localEnvironmentId = useAtomValue(localEnvironmentIdAtom);
+  const localConnectedWithConfig = useEnvironmentConnectedWithConfig(localEnvironmentId);
   const createProject = useAtomCommand(projectEnvironment.create, { reportFailure: false });
   const updateProject = useOrchestrationCommand(projectEnvironment.update, {
     label: "project unarchive",
   });
   const openThread = useNewThreadHandler();
-  const shellHasSnapshot = useEnvironmentShellHasSnapshot(localEnvironment?.environmentId ?? null);
-  const ready =
-    localEnvironment?.connection.phase === "connected" &&
-    localEnvironment.serverConfig !== null &&
-    shellHasSnapshot;
+  const shellHasSnapshot = useEnvironmentShellHasSnapshot(localEnvironmentId);
+  const ready = localConnectedWithConfig && shellHasSnapshot;
 
   const open = (request: DesktopAppActivationRequest) =>
     handleDesktopAppActivationRequest(request, {
@@ -63,6 +65,8 @@ export function useOpenLocalWorkspace() {
         await navigate({ to: "/$environmentId/$threadId", params: buildThreadRouteParams(ref) });
       },
       getTarget: () => {
+        if (localEnvironmentId === null) return null;
+        const localEnvironment = readEnvironment(localEnvironmentId);
         if (
           localEnvironment?.connection.phase !== "connected" ||
           localEnvironment.serverConfig === null

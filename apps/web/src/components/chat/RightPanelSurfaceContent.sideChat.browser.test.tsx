@@ -67,6 +67,9 @@ function PaneComposer({ threadId }: { threadId: ThreadId }) {
 }
 
 function Workspace({ child }: { child: string | null }) {
+  const surface = child
+    ? { kind: "thread" as const, id: `thread:${child}` as const, threadId: ThreadId.make(child) }
+    : null;
   return (
     <>
       <PaneComposer threadId={parentRef.threadId} />
@@ -77,9 +80,8 @@ function Workspace({ child }: { child: string | null }) {
           openToolDiff: () => {},
           runShellCommand: () => {},
         }}
-        surface={
-          child ? { kind: "thread", id: `thread:${child}`, threadId: ThreadId.make(child) } : null
-        }
+        surface={surface}
+        surfaces={surface ? [surface] : []}
         activeSurfaceId={child ? `thread:${child}` : null}
         threadRef={parentRef}
         serverThreadRef={parentRef}

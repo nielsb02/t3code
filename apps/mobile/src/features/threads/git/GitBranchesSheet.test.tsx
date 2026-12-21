@@ -60,7 +60,7 @@ vi.mock("../../../components/ui/ListChoiceRow", () => ({
 vi.mock("../../../state/query", () => ({
   useEnvironmentQuery: (input: unknown) => {
     state.status = input;
-    return { data: state.refName === null ? undefined : { refName: state.refName } };
+    return { data: state.refName === null ? undefined : { isRepo: true, refName: state.refName } };
   },
 }));
 vi.mock("../../../state/use-thread-selection", () => ({
