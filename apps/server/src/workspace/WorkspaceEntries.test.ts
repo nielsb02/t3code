@@ -997,6 +997,7 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceEntries", (it) => {
 
     it.effect("asks Git for nested worktrees only when the checkout may have some", () =>
       Effect.gen(function* () {
+        const fileSystem = yield* FileSystem.FileSystem;
         const vcsProcess = yield* VcsProcess.VcsProcess;
         const listedIn: Array<string> = [];
         const wrappedVcsProcess = Layer.succeed(
@@ -1027,6 +1028,7 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceEntries", (it) => {
             Effect.provide(workspaceEntriesLayer),
           );
         const cwd = yield* makeTempDir({ git: true });
+        const realCwd = yield* fileSystem.realPath(cwd);
         yield* writeTextFile(cwd, ".gitignore", ".worktrees/\nwt/\n");
         yield* git(cwd, ["add", "."]);
         yield* git(cwd, ["-c", "user.email=t@t", "-c", "user.name=t", "commit", "-m", "init"]);
@@ -1037,7 +1039,7 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceEntries", (it) => {
         yield* git(cwd, ["worktree", "add", ".worktrees/x"]);
         yield* writeTextFile(cwd, ".worktrees/x/src/only.ts");
         expect(yield* search(cwd)).toEqual([{ path: ".worktrees/x/src/only.ts", kind: "file" }]);
-        expect(listedIn).toEqual([cwd]);
+        expect(listedIn).toEqual([realCwd]);
 
         // Git skips an inner `.git` without HEAD and objects and finds the parent repository.
         const inner = (yield* Path.Path).join(cwd, "sub");
@@ -1046,7 +1048,7 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceEntries", (it) => {
         yield* git(cwd, ["worktree", "add", "sub/wt"]);
         yield* writeTextFile(inner, "wt/src/only.ts");
         expect(yield* search(inner)).toEqual([{ path: "wt/src/only.ts", kind: "file" }]);
-        expect(listedIn).toEqual([cwd, inner]);
+        expect(listedIn).toEqual([realCwd, yield* fileSystem.realPath(inner)]);
       }),
     );
 
