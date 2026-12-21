@@ -426,7 +426,10 @@ export const make = Effect.gen(function* () {
       const all = yield* members(input.cwd);
       const normalizedQuery = input.query.trim().replace(PATH_QUERY_PREFIX_PATTERN, "");
       const query = normalizedQuery.toLowerCase();
-      const exactQuery = input.query.trim().replaceAll("\\", "/");
+      const trimmedQuery = input.query.trim();
+      const exactQuery = (yield* HostProcess.isWindows)
+        ? trimmedQuery.replaceAll("\\", "/")
+        : trimmedQuery;
       const results = yield* Effect.forEach(
         all,
         (repository) =>

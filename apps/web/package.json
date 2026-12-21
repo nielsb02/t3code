@@ -64,6 +64,7 @@
     "hast-util-to-jsx-runtime": "^2.3.6",
     "heic-to": "^1.5.2",
     "html-url-attributes": "^3.0.1",
+    "jsonc-parser": "catalog:",
     "jszip": "catalog:",
     "katex": "^0.18.2",
     "lucide-react": "^0.564.0",

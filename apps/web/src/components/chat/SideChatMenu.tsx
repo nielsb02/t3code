@@ -1,4 +1,4 @@
-import { T, Var, useGT } from "gt-react";
+import { T, Var, useGT, useMessages } from "gt-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { presentThreadShell } from "@t3tools/client-runtime/state/shell";
 import type { ScopedThreadRef } from "@t3tools/contracts";
@@ -12,7 +12,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { environmentThreadShells } from "../../state/threads";
 import { useRightPanelStore } from "../../rightPanelStore";
 import { waitForThreadShell } from "../../state/entities";
-import { formatRelativeTimeLabel } from "../../timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { MenuItem, MenuSeparator, MenuSub, MenuSubPopup, MenuSubTrigger } from "../ui/menu";
 import { toastManager } from "../ui/toast";
 
@@ -42,6 +42,7 @@ export function SideChatMenuItems(props: { readonly parentRef: ScopedThreadRef }
 function ClosedSideChats(props: { readonly parentRef: ScopedThreadRef }) {
   const { parentRef } = props;
   const gt = useGT();
+  const messages = useMessages();
   const environmentIds = (() => [parentRef.environmentId])();
   const { snapshots, isLoading, error } = useArchivedThreadSnapshots(environmentIds);
   const live = useAtomValue(environmentThreadShells.threadShellsAtom);
@@ -135,7 +136,10 @@ function ClosedSideChats(props: { readonly parentRef: ScopedThreadRef }) {
           <span className="truncate">{sideChat.title}</span>
           <span className="text-muted-foreground text-xs">
             <T>
-              Closed <Var>{formatRelativeTimeLabel(sideChat.archivedAt ?? sideChat.createdAt)}</Var>
+              Closed{" "}
+              <Var>
+                {formatRelativeTimeLabel(sideChat.archivedAt ?? sideChat.createdAt, messages)}
+              </Var>
             </T>
           </span>
         </span>

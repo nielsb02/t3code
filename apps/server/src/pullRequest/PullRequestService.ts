@@ -1645,7 +1645,7 @@ const make = Effect.gen(function* () {
       // Keyed like the project listing, so a workspace reference and the listing agree.
       const hostRepositoryKey =
         api.repositoryKey?.({ canonicalKey: identity.canonicalKey }) ?? null;
-      return {
+      return yield* withCredentialScope({
         cursorKey: listCursorKey(host, hostRepositoryKey ?? repository),
         project,
         kind,
@@ -1659,7 +1659,7 @@ const make = Effect.gen(function* () {
           hostRepositoryKey === null
             ? null
             : sourceControlDefinitions.canonicalRepositoryKey(hostRepositoryKey.toLowerCase()),
-      };
+      });
     }
     return yield* requireHostProject(ref);
   });

@@ -135,7 +135,13 @@ export function installChatRouteCommands(router: AnyRouter, m: M = mSource): () 
   };
 
   const startNewThread = () => {
-    if (!getClientSettings().boringSidebarEnabled && readProjectGroups().length > 1) {
+    const excludedEnvironmentIds = new Set(
+      useUiStateStore.getState().sidebarExcludedEnvironmentIds,
+    );
+    if (
+      !getClientSettings().boringSidebarEnabled &&
+      readProjectGroups(excludedEnvironmentIds).length > 1
+    ) {
       openCommandPalette({ open: "new-thread-in" });
       return true;
     }
