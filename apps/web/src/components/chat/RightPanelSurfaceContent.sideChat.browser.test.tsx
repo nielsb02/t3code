@@ -68,7 +68,7 @@ function PaneComposer({ threadId }: { threadId: ThreadId }) {
 
 function Workspace({ child }: { child: string | null }) {
   const surface = child
-    ? { kind: "thread" as const, id: `thread:${child}`, threadId: ThreadId.make(child) }
+    ? { kind: "thread" as const, id: `thread:${child}` as const, threadId: ThreadId.make(child) }
     : null;
   return (
     <>
