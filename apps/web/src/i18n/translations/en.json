@@ -1009,6 +1009,14 @@
   "0af8911d9ea884e3": "A comment is anchored to the whole change, so switch to All commits to write one.",
   "0aff78eaee7cbb9e": "Bundle ID to launch",
   "0b0ded02d9f9b62a": "Closed side chats",
+  "9c6b8031462ae6c4": [
+    "Closed",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "0b1272e86761a7d9": "_No description provided._",
   "0b183e0210f2132e": ["Could not restore attachment: ", ["name"]],
   "0b19e2c6b3bf3879": "ACP session already imported",
@@ -15537,13 +15545,6 @@
   "a7bf434e6b31c8fd": "Panel animation duration",
   "a7bf7ffd893e5bb7": "Type in the preview browser",
   "a7c420e54506ca34": "Issue trackers",
-  "a7c506efe2ef16ef": [
-    "Closed ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "a7c80eb2a41fc8e0": [["provider"], " ", ["version"], " is unsupported"],
   "a7c968e6e1d16e87": "This will move the group's threads out of your pinned section.",
   "a7c971fa72a5be93": "T3 Connect devices",

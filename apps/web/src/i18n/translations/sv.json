@@ -998,6 +998,14 @@
   "0af8911d9ea884e3": "En kommentar är knuten till hela ändringen, så byt till Alla commits för att skriva en.",
   "0aff78eaee7cbb9e": "Paket-ID att starta",
   "0b0ded02d9f9b62a": "Closed side chats",
+  "9c6b8031462ae6c4": [
+    "Closed",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "0b1272e86761a7d9": "_Ingen beskrivning angiven._",
   "0b183e0210f2132e": ["Kunde inte återställa bilagan: ", ["name"]],
   "0b19e2c6b3bf3879": "ACP-sessionen har redan importerats",
@@ -15621,13 +15629,6 @@
   "a7bf434e6b31c8fd": "Animationstid för paneler",
   "a7bf7ffd893e5bb7": "Skriv i förhandsvisningswebbläsaren",
   "a7c420e54506ca34": "Ärendehanterare",
-  "a7c506efe2ef16ef": [
-    "Closed ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "a7c80eb2a41fc8e0": [["provider"], " ", ["version"], " stöds inte"],
   "a7c968e6e1d16e87": "Det här flyttar gruppens trådar från dina fästa trådar.",
   "a7c971fa72a5be93": "T3 Connect-enheter",

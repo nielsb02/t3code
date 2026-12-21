@@ -1060,6 +1060,14 @@
   "0af8911d9ea884e3": "Komentarz jest zakotwiczony w całej zmianie, więc przełącz się na Wszystkie commity, aby go napisać.",
   "0aff78eaee7cbb9e": "Identyfikator bundle do uruchomienia",
   "0b0ded02d9f9b62a": "Zamknięte czaty boczne",
+  "9c6b8031462ae6c4": [
+    "Closed",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "0b1272e86761a7d9": "_Brak opisu._",
   "0b183e0210f2132e": ["Nie udało się przywrócić załącznika: ", ["name"]],
   "0b19e2c6b3bf3879": "Sesja ACP już zaimportowana",
@@ -16761,13 +16769,6 @@
   "a7bf434e6b31c8fd": "Czas trwania animacji paneli",
   "a7bf7ffd893e5bb7": "Wpisz tekst w przeglądarce podglądu",
   "a7c420e54506ca34": "Trackery zgłoszeń",
-  "a7c506efe2ef16ef": [
-    "Closed ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "a7c80eb2a41fc8e0": [["provider"], " ", ["version"], " nie jest obsługiwany"],
   "a7c968e6e1d16e87": "To przeniesie wątki grupy poza sekcję przypiętych.",
   "a7c971fa72a5be93": "Urządzenia T3 Connect",

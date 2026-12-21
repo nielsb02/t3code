@@ -1019,6 +1019,14 @@
   "0af8911d9ea884e3": "Un commentaire porte sur l’ensemble de la modification ; passez à Tous les commits pour en rédiger un.",
   "0aff78eaee7cbb9e": "Bundle ID à lancer",
   "0b0ded02d9f9b62a": "Closed side chats",
+  "9c6b8031462ae6c4": [
+    "Closed",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "0b1272e86761a7d9": "_Aucune description fournie._",
   "0b183e0210f2132e": ["Impossible de restaurer la pièce jointe : ", ["name"]],
   "0b19e2c6b3bf3879": "Session ACP déjà importée",
@@ -15788,13 +15796,6 @@
   "a7bf434e6b31c8fd": "Durée d’animation des panneaux",
   "a7bf7ffd893e5bb7": "Saisir dans le navigateur d’aperçu",
   "a7c420e54506ca34": "Gestionnaires de tickets",
-  "a7c506efe2ef16ef": [
-    "Closed ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "a7c80eb2a41fc8e0": [["provider"], " ", ["version"], " n’est pas pris en charge"],
   "a7c968e6e1d16e87": "Les fils du groupe seront retirés de votre section des épinglés.",
   "a7c971fa72a5be93": "Appareils T3 Connect",

@@ -1008,6 +1008,14 @@
   "0af8911d9ea884e3": "Ein Kommentar ist an die gesamte Änderung gebunden, wechsle also zu „Alle Commits“, um einen zu schreiben.",
   "0aff78eaee7cbb9e": "Zu startende Bundle-ID",
   "0b0ded02d9f9b62a": "Closed side chats",
+  "9c6b8031462ae6c4": [
+    "Closed",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "0b1272e86761a7d9": "_Keine Beschreibung angegeben._",
   "0b183e0210f2132e": ["Anhang konnte nicht wiederhergestellt werden: ", ["name"]],
   "0b19e2c6b3bf3879": "ACP-Sitzung bereits importiert",
@@ -15743,13 +15751,6 @@
   "a7bf434e6b31c8fd": "Dauer der Panel-Animation",
   "a7bf7ffd893e5bb7": "Im Vorschaubrowser tippen",
   "a7c420e54506ca34": "Issue-Tracker",
-  "a7c506efe2ef16ef": [
-    "Closed ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "a7c80eb2a41fc8e0": [["provider"], " ", ["version"], " wird nicht unterstützt"],
   "a7c968e6e1d16e87": "Dadurch werden die Threads der Gruppe aus deinem Bereich „Angeheftet“ entfernt.",
   "a7c971fa72a5be93": "T3-Connect-Geräte",
