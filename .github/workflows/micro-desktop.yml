@@ -52,11 +52,9 @@ jobs:
           REQUESTED_REF: ${{ inputs.upstream_ref }}
         run: |
           set -euo pipefail
-          tag="${REQUESTED_REF:-}"
-          if [[ -z "$tag" ]]; then
-            tag="$(gh api repos/pingdotgg/t3code/releases/latest --jq .tag_name)"
-            [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Unexpected release tag" >&2; exit 1; }
-          fi
+          stable="$(gh api repos/pingdotgg/t3code/releases/latest --jq .tag_name)"
+          [[ "$stable" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Unexpected stable release tag" >&2; exit 1; }
+          tag="${REQUESTED_REF:-$stable}"
           # Validates stable and nightly tags; previews are rejected.
           python3 .github/scripts/micro_sync.py version "$tag" 0 > /dev/null
           git fetch --no-tags https://github.com/pingdotgg/t3code.git \
@@ -64,6 +62,7 @@ jobs:
           git merge-base --is-ancestor refs/remotes/upstream/release refs/remotes/upstream/main \
             || { echo "$tag is not on upstream main" >&2; exit 1; }
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "stable=$stable" >> "$GITHUB_OUTPUT"
 
       - name: Merge upstream while retaining the fork changes
         id: sync
@@ -75,6 +74,7 @@ jobs:
         id: state
         env:
           UPSTREAM_TAG: ${{ steps.upstream.outputs.tag }}
+          STABLE_TAG: ${{ steps.upstream.outputs.stable }}
           SOURCE_CHANGED: ${{ steps.sync.outputs.changed }}
         run: |
           python3 - <<'PY'
@@ -85,7 +85,7 @@ jobs:
           # An already-included tag can be older than a nightly merged earlier.
           included = os.environ["UPSTREAM_TAG"] if os.environ["SOURCE_CHANGED"] == "true" else previous["includedUpstream"]
           state = {
-              "upstreamRelease": os.environ["UPSTREAM_TAG"],
+              "upstreamRelease": os.environ["STABLE_TAG"],
               "includedUpstream": included,
               "checkedMonth": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m"),
           }
