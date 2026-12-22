@@ -24,7 +24,7 @@ export const preloadThreadPullRequestsPanel = ThreadPullRequestsPanel.preload;
 export const WorkspacePullRequestsPanel = lazyPanel(async () => ({
   default: (await import("../pullRequest/WorkspacePullRequestsPanel")).WorkspacePullRequestsPanel,
 }));
-export const preloadWorkspacePullRequestsPanel = WorkspacePullRequestsPanel.preload;
+const preloadWorkspacePullRequestsPanel = WorkspacePullRequestsPanel.preload;
 
 export function preloadRightPanelSurface(kind: RightPanelSurface["kind"]): void {
   switch (kind) {
