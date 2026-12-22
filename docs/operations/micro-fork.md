@@ -170,6 +170,13 @@ Keep `SideChatPane` eagerly imported and keyed by thread id in
 `RightPanelSurfaceContent`. A lazy Suspense retry can let Tiptap dispose an editor
 before commit. Its browser regression test must exercise the real composer editor.
 
+Repository settings retain the fork's `expectedContents` comparison: a `null`
+expectation creates `t3.json` only while it is absent. Upstream's `ifRevisions`
+compares existing contents and rejects a missing file, so it cannot replace that
+create-only guard. Both paths use upstream's per-file write lock; legacy
+`expectedContents` callers keep `file_changed`, while `ifRevisions` callers keep
+`changed_on_disk`.
+
 Upstream's `KnownWorkspaces` now covers the fork's registered-project and thread
 worktree review access. Keep its verification: an external thread checkout must
 be listed by its project's Git worktrees unless it is under a managed worktree
