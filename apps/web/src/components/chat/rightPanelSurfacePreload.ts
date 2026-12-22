@@ -1,4 +1,5 @@
 import { preloadChunk } from "../../lib/chunkReloadGuard";
+import { lazyPanel } from "../../lib/lazyPanel";
 import type { RightPanelSurface } from "../../rightPanelStore";
 
 export const loadPullRequestDetailPanel = () =>
@@ -6,32 +7,24 @@ export const loadPullRequestDetailPanel = () =>
     default: module.PullRequestDetailPanel,
   }));
 
-export const loadIssueDetailPanel = () =>
-  import("../issue/IssueDetailPanel").then((module) => ({
-    default: module.IssueDetailPanel,
-  }));
-
-export const loadThreadPullRequestsPanel = () =>
-  import("../pullRequest/ThreadPullRequestsPanel").then((module) => ({
-    default: module.ThreadPullRequestsPanel,
-  }));
-
-export const loadWorkspacePullRequestsPanel = () =>
-  import("../pullRequest/WorkspacePullRequestsPanel").then((module) => ({
-    default: module.WorkspacePullRequestsPanel,
-  }));
-
 export function preloadPullRequestDetailPanel(): void {
   preloadChunk(loadPullRequestDetailPanel);
 }
 
-export function preloadIssueDetailPanel(): void {
-  preloadChunk(loadIssueDetailPanel);
-}
+export const IssueDetailPanel = lazyPanel(async () => ({
+  default: (await import("../issue/IssueDetailPanel")).IssueDetailPanel,
+}));
+export const preloadIssueDetailPanel = IssueDetailPanel.preload;
 
-export function preloadThreadPullRequestsPanel(): void {
-  preloadChunk(loadThreadPullRequestsPanel);
-}
+export const ThreadPullRequestsPanel = lazyPanel(async () => ({
+  default: (await import("../pullRequest/ThreadPullRequestsPanel")).ThreadPullRequestsPanel,
+}));
+export const preloadThreadPullRequestsPanel = ThreadPullRequestsPanel.preload;
+
+export const WorkspacePullRequestsPanel = lazyPanel(async () => ({
+  default: (await import("../pullRequest/WorkspacePullRequestsPanel")).WorkspacePullRequestsPanel,
+}));
+const preloadWorkspacePullRequestsPanel = WorkspacePullRequestsPanel.preload;
 
 export function preloadRightPanelSurface(kind: RightPanelSurface["kind"]): void {
   switch (kind) {
@@ -42,7 +35,7 @@ export function preloadRightPanelSurface(kind: RightPanelSurface["kind"]): void 
       preloadIssueDetailPanel();
       return;
     case "workspace-pull-requests":
-      preloadChunk(loadWorkspacePullRequestsPanel);
+      preloadWorkspacePullRequestsPanel();
       return;
     case "pull-requests":
       preloadThreadPullRequestsPanel();
