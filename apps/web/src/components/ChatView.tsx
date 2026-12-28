@@ -144,7 +144,6 @@ import { MissingWorkspaceWarning } from "./chat/ThreadWorkspaceDialog";
 import { ChatBannerLane } from "./chat/ChatBannerLane";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import {} from "@t3tools/contracts/orchestrationV2";
 import type { RunId } from "@t3tools/contracts/baseSchemas";
 import {
   canResumeThread,

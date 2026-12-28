@@ -85,7 +85,7 @@ export function useReviewSections(input: {
   );
   const { canReadFiles } = fileAccess;
   const { selectedThreadCwd } = useSelectedThreadWorktree();
-  const { selectedThreadProject } = useThreadSelection();
+  const { selectedThreadProject, selectedThreadDetailRef } = useThreadSelection();
   const workspace = useWorkspaceRepositories();
   const { refreshRepositories } = workspace;
   useFocusEffect(
@@ -139,7 +139,6 @@ export function useReviewSections(input: {
     [selectedEntries],
   );
 
-  const { selectedThreadDetailRef } = useThreadSelection();
   const checkpointSummaries = useAtomValue(
     selectedThreadDetailRef === null
       ? NO_CHECKPOINT_SUMMARIES_ATOM
