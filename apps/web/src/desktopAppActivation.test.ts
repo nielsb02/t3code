@@ -1,4 +1,5 @@
-import { EnvironmentId, ProjectId, ThreadId, type MicroControlAction } from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { MicroControlAction } from "@t3tools/contracts/desktopAppActivation";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import {

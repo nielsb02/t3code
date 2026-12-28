@@ -1,4 +1,4 @@
-import type { MicroControlAction, MicroDialAction } from "@t3tools/contracts";
+import type { MicroControlAction, MicroDialAction } from "@t3tools/contracts/desktopAppActivation";
 
 export type MicroGlobalAction = Extract<
   MicroControlAction,

@@ -1,9 +1,6 @@
-import {
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type ServerProviderModel,
-  type ProviderOptionSelection,
-} from "@t3tools/contracts";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ServerProviderModel } from "@t3tools/contracts/server";
+import type { ProviderOptionSelection } from "@t3tools/contracts/model";
 
 import { useState } from "react";
 import { expect, it } from "vite-plus/test";

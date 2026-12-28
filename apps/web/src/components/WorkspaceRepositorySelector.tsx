@@ -1,7 +1,8 @@
 import { msg, useGT, useMessages } from "gt-react";
 import { mSource } from "gt-react";
 import type { MessageResolver } from "../i18n/messages";
-import type { WorkspaceRepository, VcsStatusResult } from "@t3tools/contracts";
+import type { WorkspaceRepository } from "@t3tools/contracts/project";
+import type { VcsStatusResult } from "@t3tools/contracts/git";
 import { FolderGit2Icon } from "lucide-react";
 
 import { ThreadDetailsControl } from "./chat/ThreadDetailsControl";

@@ -11,14 +11,14 @@ import {
 import type { EnvironmentShellState } from "@t3tools/client-runtime/state/shell";
 import type {
   DesktopAppSessionListSuccess,
-  DesktopAppRendererReady,
   DesktopSessionSummary,
-  EnvironmentId,
-  ServerConfig,
-} from "@t3tools/contracts";
-import { isListedThreadLineage } from "@t3tools/contracts";
+} from "@t3tools/contracts/desktopSessions";
+import type { DesktopAppRendererReady } from "@t3tools/contracts/desktopAppActivation";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ServerConfig } from "@t3tools/contracts/server";
+import { isListedThreadLineage } from "@t3tools/contracts/orchestrationV2";
 import * as Option from "effect/Option";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 
 import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 

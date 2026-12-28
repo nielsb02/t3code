@@ -1,15 +1,12 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import {
-  CommandId,
-  EventId,
-  type OrchestrationProjectShell,
-  type RepositoryIdentity,
-  type OrchestrationV2ThreadShell,
-  type WorkspaceRepository,
-  type ServerSettings,
-  SourceControlProviderKind,
-} from "@t3tools/contracts";
+import { CommandId, EventId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationProjectShell } from "@t3tools/contracts/orchestrationProject";
+import type { RepositoryIdentity } from "@t3tools/contracts/environment";
+import type { OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
+import type { WorkspaceRepository } from "@t3tools/contracts/project";
+import type { ServerSettings } from "@t3tools/contracts/settings";
+import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import type { PullRequestProviderApi } from "@t3tools/source-control-core/server/PullRequestProvider";
 import * as SourceControlRateLimit from "@t3tools/source-control-core/server/SourceControlRateLimit";

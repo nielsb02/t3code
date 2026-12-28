@@ -1,13 +1,12 @@
 import type { ThreadCheckpointSummary } from "@t3tools/client-runtime/state/thread-checkpoints";
+import { AuthFilesystemReadScope, type AuthSessionState } from "@t3tools/contracts/auth";
 import {
-  AuthFilesystemReadScope,
   CheckpointRef,
   EnvironmentId,
   MessageId,
   ThreadId,
   RunId,
-  type AuthSessionState,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 
 const state = vi.hoisted(() => ({
@@ -118,7 +117,7 @@ vi.mock("./reviewState", () => ({
   setReviewTurnDiffLoading: vi.fn(),
 }));
 
-import { type ReviewCacheForThread } from "./reviewState";
+import type { ReviewCacheForThread } from "./reviewState";
 import { useReviewSections } from "./useReviewSections";
 
 beforeEach(() => {

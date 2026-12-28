@@ -1,5 +1,6 @@
-import { Atom } from "effect/reactivity";
-import type { DesktopAppRendererReady, ScopedThreadRef } from "@t3tools/contracts";
+import * as Atom from "effect/reactivity/Atom";
+import type { DesktopAppRendererReady } from "@t3tools/contracts/desktopAppActivation";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { environmentCatalog } from "../connection/catalog";
 import {
   buildDesktopSessionSnapshot,

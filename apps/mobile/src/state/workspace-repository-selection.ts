@@ -1,4 +1,4 @@
-import type { WorkspaceRepository } from "@t3tools/contracts";
+import type { WorkspaceRepository } from "@t3tools/contracts/project";
 
 /**
  * The repository Git actions use until one is chosen: the workspace itself, or its first

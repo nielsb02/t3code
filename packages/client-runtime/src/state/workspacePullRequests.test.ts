@@ -1,20 +1,16 @@
-import {
-  AuthSourceControlWriteScope,
-  type AuthSessionState,
-  EnvironmentId,
-  ProjectId,
-  ThreadId,
-  PullRequestOperationError,
-  WS_METHODS,
-  type PullRequestRef,
-} from "@t3tools/contracts";
+import { AuthSourceControlWriteScope, type AuthSessionState } from "@t3tools/contracts/auth";
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { PullRequestOperationError, type PullRequestRef } from "@t3tools/contracts/pullRequest";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import { expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
 import * as Layer from "effect/Layer";
-import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { vi } from "vite-plus/test";
 import * as SessionAtoms from "./session.ts";
 import {

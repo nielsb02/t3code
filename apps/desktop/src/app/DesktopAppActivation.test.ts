@@ -11,15 +11,13 @@ import * as NodeNet from "node:net";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  EnvironmentId,
-  ProjectId,
-  ThreadId,
   DesktopAppActivationResponse,
-  DESKTOP_SESSION_LIST_MAX_BYTES,
   type DesktopAppActivationRequest,
   type MicroControlAction,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/desktopAppActivation";
+import { DESKTOP_SESSION_LIST_MAX_BYTES } from "@t3tools/contracts/desktopSessions";
 import { resolveDesktopAppControlAddress } from "@t3tools/shared/desktopAppControl";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { it } from "@effect/vitest";

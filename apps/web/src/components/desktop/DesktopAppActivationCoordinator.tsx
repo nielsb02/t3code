@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { DesktopAppActivationRequest } from "@t3tools/contracts";
+import type { DesktopAppActivationRequest } from "@t3tools/contracts/desktopAppActivation";
 import { useEffect, useEffectEvent } from "react";
 import { useOpenLocalWorkspace } from "../../hooks/useOpenLocalWorkspace";
 import { desktopAppRendererReadinessAtom } from "../../state/desktopSessions";

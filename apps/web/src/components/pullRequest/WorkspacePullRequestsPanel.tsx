@@ -1,10 +1,8 @@
 import { T, Var, useGT } from "gt-react";
-import type {
-  ProjectId,
-  ScopedThreadRef,
-  VcsStatusResult,
-  WorkspaceRepository,
-} from "@t3tools/contracts";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { VcsStatusResult } from "@t3tools/contracts/git";
+import type { WorkspaceRepository } from "@t3tools/contracts/project";
 import { useState, type ReactNode, type ComponentProps } from "react";
 import { Tabs } from "@base-ui/react/tabs";
 import { PullRequestDetailPanel } from "./PullRequestDetailPanel";

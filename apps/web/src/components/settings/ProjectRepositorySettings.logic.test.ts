@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { ProjectReadFileError } from "@t3tools/contracts";
+import { ProjectReadFileError } from "@t3tools/contracts/project";
 import * as Schema from "effect/Schema";
 import {
   isMissingProjectConfig,

@@ -1,16 +1,16 @@
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type {
   DesktopAppActivationFailure,
   DesktopAppActivationRequest,
   DesktopAppActivationResponse,
-  DesktopAppSessionListSuccess,
-  EnvironmentId,
-  ExecutionEnvironmentPlatformOs,
   MicroControlAction,
-  ProjectId,
+} from "@t3tools/contracts/desktopAppActivation";
+import type { DesktopAppSessionListSuccess } from "@t3tools/contracts/desktopSessions";
+import type {
+  ExecutionEnvironmentPlatformOs,
   ScopedProjectRef,
   ScopedThreadRef,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/environment";
 
 export interface DesktopAppActivationProject {
   readonly id: ProjectId;
