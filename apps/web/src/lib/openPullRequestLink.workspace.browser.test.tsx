@@ -4,15 +4,13 @@ import type {
   EnvironmentProject,
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
-import {
-  EnvironmentId,
-  SourceControlProviderKind,
-  ProjectId,
-  ThreadId,
-  type WorkspaceRepository,
-  type ExecutionEnvironmentCapabilities,
-} from "@t3tools/contracts";
-import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
+import type { WorkspaceRepository } from "@t3tools/contracts/project";
+import type { ExecutionEnvironmentCapabilities } from "@t3tools/contracts/environment";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { useEffect } from "react";
 import { act, render } from "../../test/render";
 import { expect, it, vi } from "vite-plus/test";

@@ -1,9 +1,6 @@
-import {
-  EnvironmentId,
-  ProviderInstanceId,
-  ThreadId,
-  type OrchestrationV2ThreadShell,
-} from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { createRef, useState } from "react";
 import { act, render } from "../../../test/render";

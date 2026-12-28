@@ -1,4 +1,5 @@
-import type { ScopedThreadRef, WorkspaceRepository } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { WorkspaceRepository } from "@t3tools/contracts/project";
 
 import { useProjects, useServerConfigs, useThreadShell } from "../state/entities";
 import { projectEnvironment } from "../state/projects";

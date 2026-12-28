@@ -1,14 +1,11 @@
-import type {
-  EnvironmentId,
-  ScopedThreadRef,
-  RunId,
-  ThreadId,
-  OrchestrationV2ThreadFamily,
-} from "@t3tools/contracts";
-import { AuthOrchestrationOperateScope } from "@t3tools/contracts";
+import type { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { OrchestrationV2ThreadFamily } from "@t3tools/contracts/orchestrationV2";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import { useAtomValue } from "@effect/atom-react";
 import { threadFamilyRead } from "@t3tools/client-runtime/state/threads";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { useEffect, useRef } from "react";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { selectThreadRightPanelState, useRightPanelStore } from "../../rightPanelStore";

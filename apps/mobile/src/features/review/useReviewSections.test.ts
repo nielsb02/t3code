@@ -1,19 +1,19 @@
 import type { ThreadCheckpointSummary } from "@t3tools/client-runtime/state/thread-checkpoints";
+import { AuthFilesystemReadScope, type AuthSessionState } from "@t3tools/contracts/auth";
 import {
-  AuthFilesystemReadScope,
   CheckpointRef,
   EnvironmentId,
   MessageId,
   ThreadId,
   RunId,
-  type AuthSessionState,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 
 const state = vi.hoisted(() => ({
   session: null as Pick<AuthSessionState, "authenticated" | "scopes"> | null,
   sessionError: null as string | null,
   sessionAtom: {},
+  checkpointAtom: {},
   turnDiffs: {} as Readonly<Record<number, string>>,
   effects: [] as Array<() => void>,
   checkpoints: [] as ReadonlyArray<ThreadCheckpointSummary>,
@@ -33,15 +33,18 @@ const state = vi.hoisted(() => ({
   }>,
 }));
 
-vi.mock("@t3tools/client-runtime/state/thread-checkpoints", async (original) => ({
-  ...(await original<typeof import("@t3tools/client-runtime/state/thread-checkpoints")>()),
-  deriveThreadCheckpointSummaries: () => state.checkpoints,
-}));
 vi.mock("gt-react-native", async (importOriginal) => {
   const gt = await importOriginal<typeof import("gt-react-native")>();
   return { ...gt, useMessages: () => gt.mSource };
 });
-vi.mock("@effect/atom-react", () => ({ RegistryContext: {}, useAtomValue: () => state.turnDiffs }));
+vi.mock("@effect/atom-react", () => ({
+  RegistryContext: {},
+  useAtomValue: (atom: unknown) =>
+    atom === state.checkpointAtom ? state.checkpoints : state.turnDiffs,
+}));
+vi.mock("../../state/threads", () => ({
+  environmentThreadDetails: { checkpointSummariesAtom: () => state.checkpointAtom },
+}));
 vi.mock("react", () => ({
   useContext: () => ({}),
   useCallback: <A>(callback: A) => callback,
@@ -63,9 +66,6 @@ vi.mock("../../state/presentation", () => ({
     isReady: true,
     connection: { phase: "connected", error: null },
   }),
-}));
-vi.mock("../../state/use-thread-detail", () => ({
-  useSelectedThreadProjection: () => ({ projection: {} }),
 }));
 vi.mock("../../state/use-selected-thread-worktree", () => ({
   useSelectedThreadWorktree: () => ({ selectedThreadCwd: "/repo" }),
@@ -101,7 +101,7 @@ vi.mock("../../state/queries", () => ({
   useCheckpointDiff: () => ({ data: null, error: null, isPending: false, refresh: vi.fn() }),
 }));
 vi.mock("../../state/use-thread-selection", () => ({
-  useThreadSelection: () => ({ selectedThreadProject: null }),
+  useThreadSelection: () => ({ selectedThreadProject: null, selectedThreadDetailRef: {} }),
 }));
 vi.mock("../../state/vcs", () => ({
   vcsEnvironment: { status: vi.fn() },
@@ -118,7 +118,7 @@ vi.mock("./reviewState", () => ({
   setReviewTurnDiffLoading: vi.fn(),
 }));
 
-import { type ReviewCacheForThread } from "./reviewState";
+import type { ReviewCacheForThread } from "./reviewState";
 import { useReviewSections } from "./useReviewSections";
 
 beforeEach(() => {

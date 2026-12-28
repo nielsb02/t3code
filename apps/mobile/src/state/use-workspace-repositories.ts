@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { useCallback } from "react";
 import { appAtomRegistry } from "./atom-registry";
 import { projectEnvironment } from "./projects";

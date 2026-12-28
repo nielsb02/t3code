@@ -1,9 +1,13 @@
+import type { ThreadWorkspace } from "./useWorkspaceRevision";
+import { environmentThreadDetails } from "../state/threads";
 import { useAtomValue } from "@effect/atom-react";
 import { useMessages } from "gt-react";
-import type { EnvironmentId, WorkspaceRepository } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { WorkspaceRepository } from "@t3tools/contracts/project";
 import * as Option from "effect/Option";
-import { AsyncResult, Atom } from "effect/reactivity";
-import { useEffect, useState } from "react";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import { useEffect, useEffectEvent, useState } from "react";
 import { projectEnvironment } from "../state/projects";
 import { vcsEnvironment } from "../state/vcs";
 import { useEnvironmentQuery, formatEnvironmentQueryError } from "../state/query";
@@ -22,6 +26,7 @@ export function useWorkspaceRepositories(input: {
   environmentId: EnvironmentId | null;
   cwd: string | null;
   mutationId: string | null;
+  workspace?: ThreadWorkspace;
   enabled: boolean;
 }) {
   const m = useMessages();
@@ -76,6 +81,16 @@ export function useWorkspaceRepositories(input: {
     refreshRepositories();
     for (const { atom } of statusTargets) appAtomRegistry.refresh(atom);
   };
+  const refreshAfterMutation = useEffectEvent(() => refresh());
+  const detailRef = input.workspace?.detailRef ?? null;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- refreshes repository reads on tool mutations without subscribing the surrounding chat view
+  useEffect(() => {
+    if (!enabled || detailRef === null) return;
+    return appAtomRegistry.subscribe(
+      environmentThreadDetails.workspaceMutationIdAtom(detailRef),
+      () => refreshAfterMutation(),
+    );
+  }, [enabled, detailRef]);
   useWorkspaceMutationRefresh({
     enabled: cwd !== null,
     mutationId,

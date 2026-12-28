@@ -1,4 +1,5 @@
-import { type T3ProjectFile, type WorkspaceRepository } from "@t3tools/contracts";
+import type { T3ProjectFile } from "@t3tools/contracts/t3ProjectFile";
+import type { WorkspaceRepository } from "@t3tools/contracts/project";
 import { T3ProjectFileFromJson } from "@t3tools/shared/t3ProjectFile";
 import * as Cache from "effect/Cache";
 import * as Context from "effect/Context";

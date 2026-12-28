@@ -1,5 +1,5 @@
 import * as BackgroundCompactionService from "./BackgroundCompactionService.ts";
-import { TurnItemId } from "@t3tools/contracts";
+import { TurnItemId } from "@t3tools/contracts/baseSchemas";
 
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 
@@ -13,20 +13,21 @@ import {
   ContextTransferId,
   MessageId,
   NodeId,
-  OrchestrationV2DomainEvent,
   ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
   ProviderSessionId,
-  ProviderSetupError,
   ProviderThreadId,
   ProviderTurnId,
   RunAttemptId,
   RunId,
   ScheduledTaskId,
   ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import {
+  OrchestrationV2DomainEvent,
   type OrchestrationV2ThreadProjection,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { ProviderSetupError } from "@t3tools/contracts/providerSetup";
 
 import * as DateTime from "effect/DateTime";
 
@@ -1069,6 +1070,12 @@ function makeLocalCommandHarness(input: {
         Layer.mock(ProjectionStore.ProjectionStoreV2)({
           getForkSourceRunIds: () => Effect.succeed(parentRecords.runs.map((run) => run.id)),
           getThreadRecords,
+          getProviderSwitchHistory: (_threadId, runIds) =>
+            Effect.succeed(
+              projection.turnItems
+                .filter((item) => item.type === "user_message" || item.type === "assistant_message")
+                .filter((item) => runIds === undefined || runIds.includes(item.runId)),
+            ),
           getTurnStartContext,
           getTurnItem: () => Effect.succeed(null),
           getInheritedBackgroundTurnItems,

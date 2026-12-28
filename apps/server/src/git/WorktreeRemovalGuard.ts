@@ -1,8 +1,5 @@
-import {
-  GitCommandError,
-  type OrchestrationV2ThreadShell,
-  type VcsRemoveWorktreeInput,
-} from "@t3tools/contracts";
+import { GitCommandError, type VcsRemoveWorktreeInput } from "@t3tools/contracts/git";
+import type { OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";

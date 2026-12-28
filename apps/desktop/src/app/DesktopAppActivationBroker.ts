@@ -6,8 +6,8 @@ import {
   type DesktopAppActivationRequest,
   type DesktopAppActivationResponse,
   type DesktopAppRendererReady,
-  type EnvironmentId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/desktopAppActivation";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 interface PendingActivation {
   readonly request: DesktopAppActivationRequest;

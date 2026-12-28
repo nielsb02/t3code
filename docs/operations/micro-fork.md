@@ -170,6 +170,12 @@ Keep `SideChatPane` eagerly imported and keyed by thread id in
 `RightPanelSurfaceContent`. A lazy Suspense retry can let Tiptap dispose an editor
 before commit. Its browser regression test must exercise the real composer editor.
 
+Contract imports now use upstream's per-module exports; the Micro session feed adds
+`@t3tools/contracts/desktopSessions`. Workspace mutation reads follow
+`ThreadWorkspaceReaders` rather than subscribing the whole chat view to tool updates.
+The extracted `pullRequestSnapshotStorage` and interned pull request references both
+keep the workspace in their cache keys.
+
 Repository settings retain the fork's `expectedContents` comparison: a `null`
 expectation creates `t3.json` only while it is absent. Upstream's `ifRevisions`
 compares existing contents and rejects a missing file, so it cannot replace that

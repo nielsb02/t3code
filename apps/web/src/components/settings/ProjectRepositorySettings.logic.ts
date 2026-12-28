@@ -1,4 +1,5 @@
-import { ProjectReadFileError, type T3ProjectFile } from "@t3tools/contracts";
+import { ProjectReadFileError } from "@t3tools/contracts/project";
+import type { T3ProjectFile } from "@t3tools/contracts/t3ProjectFile";
 import { parseT3ProjectFile } from "@t3tools/shared/t3ProjectFile";
 import * as Schema from "effect/Schema";
 import { applyEdits, modify } from "jsonc-parser";
