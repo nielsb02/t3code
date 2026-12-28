@@ -2801,9 +2801,13 @@ export const make = Effect.fn("WorkspaceSearchIndex.make")(function* (
       // fff reads a word with "?" as a glob for the whole path. A "?" also ends a question
       // ("@src/main.ts?"), so only paths that hold one count.
       const fuzzyQuery = lowercasePlainWords(query.replaceAll("?", ""));
-      const { entries, truncated } = yield* searchNames(fuzzyQuery, limit, kind, imageOnly);
+      const { entries, scores, truncated } = yield* searchNames(fuzzyQuery, limit, kind, imageOnly);
       const named = entries.filter((entry) => entry.path.includes("?"));
-      mapped = { entries: named, truncated: truncated && named.length > 0 };
+      mapped = {
+        entries: named,
+        scores: scores.filter((_, index) => entries[index]!.path.includes("?")),
+        truncated: truncated && named.length > 0,
+      };
     }
     return { ...mapped, truncated: incompleteBeforeQuery || mapped.truncated };
   });

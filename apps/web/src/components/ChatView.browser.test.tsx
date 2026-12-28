@@ -1,5 +1,4 @@
 import { startWorkspaceFocus } from "~/lib/workspaceFocus";
-import { createMemoryHistory } from "@tanstack/react-router";
 import { recordServerClock } from "@t3tools/client-runtime/clock";
 import {
   scopeProjectRef,
@@ -2007,15 +2006,8 @@ it("selecting a side-chat tab focuses its composer and routes shortcuts to that 
   const parentRef = scopeThreadRef(ENVIRONMENT_ID, parent.id);
   useRightPanelStore.getState().openThread(parentRef, otherSide.id);
   useRightPanelStore.getState().openThread(parentRef, side.id);
-  const router = getRouter(
-    createMemoryHistory({ initialEntries: [`/${ENVIRONMENT_ID}/${parent.id}`] }),
-  );
-  await router.load();
-  await using screen = await render(<AppRoot router={router} />, {
-    // AppRoot brings its own router.
-    router: false,
-  });
-  using _focus = { [Symbol.dispose]: startWorkspaceFocus(router) };
+  await using screen = await openApp(`/${ENVIRONMENT_ID}/${parent.id}`);
+  using _focus = { [Symbol.dispose]: startWorkspaceFocus(screen.router) };
   const mainEditor = screen.getByRole("textbox", { name: `Message ${parent.title}`, exact: true });
   const sideEditor = screen.getByRole("textbox", { name: `Message ${side.title}`, exact: true });
   await expect.element(sideEditor).toBeVisible();

@@ -407,8 +407,8 @@ describe("PullRequestSyncReactor", () => {
         Effect.gen(function* () {
           const fixture = yield* makeHarness({
             threads: [
-              makeThread("a-unavailable", { pullRequests: [makeLink(7)] }),
-              makeThread("z-available", { pullRequests: [makeLink(7)] }),
+              makeSyncThread("a-unavailable", { pullRequests: [makeLink(7)] }),
+              makeSyncThread("z-available", { pullRequests: [makeLink(7)] }),
             ],
             summary: (input) =>
               input.workspace?.threadId === "z-available"
@@ -451,8 +451,8 @@ describe("PullRequestSyncReactor", () => {
       Effect.gen(function* () {
         const fixture = yield* makeHarness({
           threads: [
-            makeThread("one", { pullRequests: [makeLink(7)] }),
-            makeThread("two", { pullRequests: [makeLink(7)] }),
+            makeSyncThread("one", { pullRequests: [makeLink(7)] }),
+            makeSyncThread("two", { pullRequests: [makeLink(7)] }),
           ],
           summary: () =>
             Effect.fail(

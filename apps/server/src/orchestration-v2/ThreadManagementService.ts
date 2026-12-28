@@ -2251,7 +2251,7 @@ const make = Effect.gen(function* () {
       projectId: source.projectId,
       threadId: source.id,
       runId,
-      timeoutMs: SETTLE_AFTER_RUN_WAIT_MS,
+      timeoutMs: AFTER_RUN_WAIT_MS,
     }).pipe(
       Effect.flatMap(({ run }) =>
         run?.status === "completed"
