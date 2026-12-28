@@ -1074,7 +1074,7 @@ function makeLocalCommandHarness(input: {
             Effect.succeed(
               projection.turnItems
                 .filter((item) => item.type === "user_message" || item.type === "assistant_message")
-                .filter((item) => item.runId !== null && runIds.includes(item.runId)),
+                .filter((item) => runIds === undefined || runIds.includes(item.runId)),
             ),
           getTurnStartContext,
           getTurnItem: () => Effect.succeed(null),
