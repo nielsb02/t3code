@@ -79,6 +79,9 @@ vi.mock("../../state/use-selected-thread-worktree", () => ({
   }),
 }));
 vi.mock("../../state/use-thread-detail", () => ({ useThreadOutline: () => null }));
+vi.mock("../../state/filesystem", () => ({
+  filesystemEnvironment: { taskFolder: vi.fn(), listFolders: vi.fn() },
+}));
 vi.mock("../../state/diff-preferences", () => ({
   diffIgnoreWhitespaceAtom: state.diffPreferencesAtom,
 }));
