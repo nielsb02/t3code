@@ -360,7 +360,7 @@ describe("snapshot destination ownership", () => {
       window,
       chat: document.createElement("div"),
       popups: document.createElement("div"),
-      ChatView: () => document.createElement("div"),
+      ChatView: () => createElement("div"),
       stopMirroringStyles: () => undefined,
     };
     useThreadPopoutStore.setState({ popouts: [popout], workingKey: key });
