@@ -79,7 +79,7 @@ it("lets the Micro dial pick reasoning in the combined model picker", async () =
           instanceEntries={entries}
           modelOptionsByInstance={new Map([[instanceId, models]])}
           isComposerOwned
-          triggerAriaLabel="Choose model"
+          triggerLabel="Choose model"
           triggerShortcuts="composer.effort"
           onInstanceModelChange={() => {}}
           effortColumn={

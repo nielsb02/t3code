@@ -24,7 +24,11 @@ export function useWorkspaceReviewSources(
               return {
                 repository,
                 target,
-                lastSections: lastReviewGitSectionsAtom(environmentId, repository.cwd, ignoreWhitespace),
+                lastSections: lastReviewGitSectionsAtom(
+                  environmentId,
+                  repository.cwd,
+                  ignoreWhitespace,
+                ),
                 atom: reviewEnvironment.diffPreview(target),
               };
             })

@@ -196,7 +196,10 @@ export function useReviewSections(input: {
   const atomRegistry = useContext(RegistryContext);
   const diffPreviewQuery = (sourceKind: ReviewGitSectionKind) =>
     !hasDeclaredRepositories &&
-    canReadFiles && enabled && environmentId !== undefined && gitCwd !== null
+    canReadFiles &&
+    enabled &&
+    environmentId !== undefined &&
+    gitCwd !== null
       ? reviewEnvironment.diffPreview({
           environmentId,
           input: { cwd: gitCwd, sourceKind, ...whitespaceInput },
@@ -260,14 +263,18 @@ export function useReviewSections(input: {
     gitSections: canReadFiles || fileAccess.isPending ? gitSections : [],
     turnDiffById: reviewTurnDiffsBySectionId(readyCheckpoints, lastTurnDiffs),
     gitSectionStates: {
-      "working-tree": (hasDeclaredRepositories ? null : discoveryState) ?? gitSectionState(
-        fileAccess.isPending,
-        hasDeclaredRepositories ? diffPreview : workingTreePreview,
-      ),
-      "branch-range": (hasDeclaredRepositories ? null : discoveryState) ?? gitSectionState(
-        fileAccess.isPending,
-        hasDeclaredRepositories ? diffPreview : branchPreview,
-      ),
+      "working-tree":
+        (hasDeclaredRepositories ? null : discoveryState) ??
+        gitSectionState(
+          fileAccess.isPending,
+          hasDeclaredRepositories ? diffPreview : workingTreePreview,
+        ),
+      "branch-range":
+        (hasDeclaredRepositories ? null : discoveryState) ??
+        gitSectionState(
+          fileAccess.isPending,
+          hasDeclaredRepositories ? diffPreview : branchPreview,
+        ),
     },
     ...(selectedThreadProject ? { rootName: selectedThreadProject.title } : {}),
     resolve: messages,

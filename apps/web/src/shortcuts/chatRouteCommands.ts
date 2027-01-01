@@ -280,9 +280,7 @@ export function installChatRouteCommands(router: AnyRouter, m: M = mSource): () 
       },
     },
     {
-      when: () =>
-        chatRouteVisible() &&
-        !isCommandPaletteOpen(),
+      when: () => chatRouteVisible() && !isCommandPaletteOpen(),
       available: (command) => {
         if (command in browserCommands) return isBrowserSurfaceFocused();
         if (command !== "preview.find") return true;
