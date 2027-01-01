@@ -14,6 +14,7 @@ const state = vi.hoisted(() => ({
   sessionError: null as string | null,
   sessionAtom: {},
   checkpointAtom: {},
+  diffPreferencesAtom: {},
   turnDiffs: {} as Readonly<Record<number, string>>,
   effects: [] as Array<() => void>,
   checkpoints: [] as ReadonlyArray<ThreadCheckpointSummary>,
@@ -40,7 +41,11 @@ vi.mock("gt-react-native", async (importOriginal) => {
 vi.mock("@effect/atom-react", () => ({
   RegistryContext: {},
   useAtomValue: (atom: unknown) =>
-    atom === state.checkpointAtom ? state.checkpoints : state.turnDiffs,
+    atom === state.checkpointAtom
+      ? state.checkpoints
+      : atom === state.diffPreferencesAtom
+        ? false
+        : state.turnDiffs,
 }));
 vi.mock("../../state/threads", () => ({
   environmentThreadDetails: { checkpointSummariesAtom: () => state.checkpointAtom },
@@ -68,7 +73,17 @@ vi.mock("../../state/presentation", () => ({
   }),
 }));
 vi.mock("../../state/use-selected-thread-worktree", () => ({
-  useSelectedThreadWorktree: () => ({ selectedThreadCwd: "/repo" }),
+  useSelectedThreadWorktree: () => ({
+    selectedThreadCwd: "/repo",
+    selectedThreadWorktreePath: null,
+  }),
+}));
+vi.mock("../../state/use-thread-detail", () => ({ useThreadOutline: () => null }));
+vi.mock("../../state/filesystem", () => ({
+  filesystemEnvironment: { taskFolder: vi.fn(), listFolders: vi.fn() },
+}));
+vi.mock("../../state/diff-preferences", () => ({
+  diffIgnoreWhitespaceAtom: state.diffPreferencesAtom,
 }));
 vi.mock("@react-navigation/native", () => ({ useFocusEffect: () => undefined }));
 vi.mock("../../state/use-workspace-repositories", () => ({
@@ -160,6 +175,7 @@ function makeInput(reviewCache = makeReviewCache()) {
     environmentId: EnvironmentId.make("environment"),
     threadId: ThreadId.make("thread"),
     reviewCache,
+    repositoryPath: null,
   };
 }
 

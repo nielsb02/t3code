@@ -12,6 +12,7 @@ export function useWorkspaceReviewSources(
   environmentId: EnvironmentId | undefined,
   repositories: readonly { path: string; cwd: string; available: boolean }[],
   enabled: boolean,
+  ignoreWhitespace = false,
 ) {
   const queries = useMemo(
     () =>
@@ -19,16 +20,20 @@ export function useWorkspaceReviewSources(
         ? repositories
             .filter((repository) => repository.available)
             .map((repository) => {
-              const target = { environmentId, input: { cwd: repository.cwd } };
+              const target = { environmentId, input: { cwd: repository.cwd, ignoreWhitespace } };
               return {
                 repository,
                 target,
-                lastSections: lastReviewGitSectionsAtom(environmentId, repository.cwd),
+                lastSections: lastReviewGitSectionsAtom(
+                  environmentId,
+                  repository.cwd,
+                  ignoreWhitespace,
+                ),
                 atom: reviewEnvironment.diffPreview(target),
               };
             })
         : [],
-    [environmentId, repositories, enabled],
+    [environmentId, repositories, enabled, ignoreWhitespace],
   );
   const aggregate = useMemo(
     () =>

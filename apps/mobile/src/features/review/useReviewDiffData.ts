@@ -4,6 +4,7 @@ import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { formatDiffCount } from "@t3tools/client-runtime/diff-count";
 
 import { parseReviewInlineComments, relocateDraftReviewComments } from "./reviewCommentSelection";
+import { diffIgnoreWhitespaceAtom } from "../../state/diff-preferences";
 import { setComposerDraftContext, setComposerDraftText } from "../../state/use-composer-drafts";
 import { getCachedNativeReviewDiffData } from "./nativeReviewDiffAdapter";
 import { getCachedReviewParsedDiff } from "./reviewState";
@@ -201,7 +202,14 @@ export function useReviewDiffData(input: {
   const registry = useContext(RegistryContext);
   const { environmentId } = input;
   const cwd = selectedSection?.sourceCwd ?? input.cwd;
-  const scope = JSON.stringify([environmentId, cwd, lazySource?.kind, source?.baseRef]);
+  const ignoreWhitespace = useAtomValue(diffIgnoreWhitespaceAtom);
+  const scope = JSON.stringify([
+    environmentId,
+    cwd,
+    lazySource?.kind,
+    source?.baseRef,
+    ignoreWhitespace,
+  ]);
   const readsGroups =
     useEnvironmentServerConfig(environmentId ?? null)?.environment.capabilities.reviewFileGroups ===
     true;
@@ -231,15 +239,20 @@ export function useReviewDiffData(input: {
             input: {
               cacheKey: scope,
               // Newer preview revisions refresh patches read under an older one.
-              preview: { cwd, sourceKind: lazySource.kind },
+              preview: {
+                cwd,
+                sourceKind: lazySource.kind,
+                ...(ignoreWhitespace ? { ignoreWhitespace } : {}),
+              },
               request: {
                 cwd,
+                ...(ignoreWhitespace ? { ignoreWhitespace } : {}),
                 ...(lazySource.baseRef ? { baseRef: lazySource.baseRef } : {}),
                 ...(lazySource.mergeBase ? { mergeBase: lazySource.mergeBase } : {}),
               },
             },
           }),
-    [environmentId, cwd, lazySource, scope],
+    [environmentId, cwd, ignoreWhitespace, lazySource, scope],
   );
   const queries = useMemo(
     () =>

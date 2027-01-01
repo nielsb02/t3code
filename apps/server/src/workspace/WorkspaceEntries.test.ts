@@ -273,6 +273,28 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceEntries", (it) => {
         expect(images.entries).toEqual([]);
       }),
     );
+    it.effect("searches the replacement of a declared repository at the same path", () =>
+      Effect.gen(function* () {
+        const cwd = yield* makeTempDir({ git: true });
+        const path = yield* Path.Path;
+        const fs = yield* FileSystem.FileSystem;
+        const child = path.join(cwd, "projects/app");
+        yield* writeTextFile(cwd, "t3.json", '{"repositories":{"paths":["projects/app"]}}');
+        yield* writeTextFile(cwd, ".gitignore", "projects/\nprevious-app/\n");
+        yield* writeTextFile(child, "old-only.txt");
+        yield* git(child, ["init"]);
+        const entries = yield* WorkspaceEntries.WorkspaceEntries;
+        expect((yield* entries.search({ cwd, query: "old-only", limit: 10 })).entries).toEqual([
+          { path: "projects/app/old-only.txt", kind: "file" },
+        ]);
+        yield* fs.rename(child, path.join(cwd, "previous-app"));
+        yield* writeTextFile(child, "new-only.txt");
+        yield* git(child, ["init"]);
+        expect((yield* entries.search({ cwd, query: "new-only", limit: 10 })).entries).toEqual([
+          { path: "projects/app/new-only.txt", kind: "file" },
+        ]);
+      }),
+    );
     it.effect("keeps glob case when searching a declared repository", () =>
       Effect.gen(function* () {
         const cwd = yield* makeTempDir({ git: true });

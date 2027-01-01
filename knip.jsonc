@@ -18,6 +18,7 @@
         ".github/scripts/pr-limits.cjs",
         ".github/scripts/test-delta.cjs",
         // Upstream release utilities retained while the fork owns its workflows.
+        ".github/scripts/fork-archives.cjs",
         ".github/scripts/mobile-ios-preview-record.cjs",
         ".github/scripts/mobile-preview-comment.cjs",
       ],
