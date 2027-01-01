@@ -274,7 +274,7 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
     if (isRightPanelShortcutBlockedByContextMenu(command)) return;
     if (
       (COMPOSER_SHORTCUT_COMMANDS.has(command) || command === "composer.cycleHost") &&
-      isComposerBehindModal(doc, { embedded: false })
+      isComposerBehindModal(doc, { embedded })
     )
       return;
     const isBlockedByOpenLayer =

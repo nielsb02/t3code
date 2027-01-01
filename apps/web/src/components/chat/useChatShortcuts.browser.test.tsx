@@ -291,19 +291,27 @@ function SideChat(props: {
   );
 }
 
-it("runs side chat shortcuts only when its pane owns input", async () => {
-  const toggles: string[] = [];
-  const stops: string[] = [];
-  await using screen = await render(<SideChat toggles={toggles} stops={stops} />, options);
+it.each([false, true])(
+  "runs side chat shortcuts only when its pane owns input (sheet: %s)",
+  async (sheet) => {
+    const toggles: string[] = [];
+    const stops: string[] = [];
+    await using screen = await render(
+      <div data-slot={sheet ? "sheet-popup" : undefined} data-open={sheet ? true : undefined}>
+        <SideChat toggles={toggles} stops={stops} />
+      </div>,
+      options,
+    );
 
-  await userEvent.click(screen.getByLabelText("Side chat composer"));
-  await userEvent.keyboard("{Control>}{Shift>}MX{/Shift}{/Control}");
-  await userEvent.click(screen.getByLabelText("Main composer"));
-  await userEvent.keyboard("{Control>}{Shift>}M{/Shift}{/Control}");
+    await userEvent.click(screen.getByLabelText("Side chat composer"));
+    await userEvent.keyboard("{Control>}{Shift>}MX{/Shift}{/Control}");
+    await userEvent.click(screen.getByLabelText("Main composer"));
+    await userEvent.keyboard("{Control>}{Shift>}M{/Shift}{/Control}");
 
-  expect(toggles).toEqual(["model"]);
-  expect(stops).toEqual(["stop"]);
-});
+    expect(toggles).toEqual(["model"]);
+    expect(stops).toEqual(["stop"]);
+  },
+);
 
 it("stops its own thread from a thread pop-out window", async () => {
   const popoutStops: string[] = [];
