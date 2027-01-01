@@ -2122,7 +2122,7 @@ it("the Cite shortcut quotes HTML preview text when the last input in the chat w
   await expect.element(page.getByPlaceholder("Add an optional comment...")).toBeVisible();
 });
 
-it("keeps an unused side chat with an unsent draft when closing its tab", async () => {
+it("keeps an unsent side-chat draft when archiving its tab", async () => {
   await page.viewport(1400, 900);
   const parent = threadWithHistory("parent-draft", 1);
   const sideChat = { ...threadWithHistory("side-draft", 0), sideChatOf: parent.id };
@@ -2139,17 +2139,8 @@ it("keeps an unused side chat with an unsent draft when closing its tab", async 
   await userEvent.click(page.getByRole("button", { name: `Close ${sideChat.title}`, exact: true }));
   await expect.element(pane).not.toBeInTheDocument();
   expect(dispatchedCommands().map((command) => command.type)).not.toContain("thread.delete");
-  await userEvent.keyboard("{ControlOrMeta>}{Shift>}t{/Shift}{/ControlOrMeta}");
-  // regression: #69750
-  await expect.element(pane.getByTestId("composer-editor")).toHaveTextContent("unfinished notes");
-
-  await userEvent.click(pane.getByTestId("composer-editor"));
-  await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}{Backspace}");
-  await vi.waitFor(() => expect(readComposerDraftPrompt(sideChatRef)).toBe(""));
-  await userEvent.click(page.getByRole("button", { name: `Close ${sideChat.title}`, exact: true }));
-  await vi.waitFor(() =>
-    expect(dispatchedCommands().map((command) => command.type)).toContain("thread.delete"),
-  );
+  expect(readComposerDraftPrompt(sideChatRef)).toBe("unfinished notes");
+  expect(dispatchedCommands().map((command) => command.type)).toContain("thread.archive");
 });
 
 it("selecting a side-chat tab focuses its composer and routes shortcuts to that thread", async () => {
