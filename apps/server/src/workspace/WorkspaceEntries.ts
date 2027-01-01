@@ -452,56 +452,57 @@ export const make = Effect.gen(function* () {
       const results = yield* Effect.forEach(
         all,
         (repository) =>
-          Effect.gen(function* () {
-            yield* normalizeWorkspaceRoot(repository.cwd, "paths");
-            const searchIndex = yield* WorkspaceSearchIndex.WorkspaceSearchIndex;
-            const owns = ownership(repository, all);
-            const repositoryPrefix = repository.path.toLowerCase();
-            const localQuery =
-              repository.path !== "." &&
-              (query === repositoryPrefix || query.startsWith(`${repositoryPrefix}/`))
-                ? normalizedQuery.split("/").slice(repository.path.split("/").length).join("/")
-                : normalizedQuery;
-            const result = yield* searchIndex.search(
-              localQuery,
-              input.limit,
-              input.kind,
-              input.imageOnly,
-            );
-            const worktreeFiles =
-              input.kind === "directory" || input.imageOnly
-                ? []
-                : yield* findNestedWorktreeFiles(
-                    repository.cwd,
-                    repository.path !== "." && exactQuery.startsWith(`${repository.path}/`)
-                      ? exactQuery.slice(repository.path.length + 1)
-                      : exactQuery,
-                    result.entries,
-                  );
-            const rankedEntries = [
-              ...worktreeFiles.map((entry) => ({ entry, score: Number.MAX_SAFE_INTEGER })),
-              ...result.entries.map((entry, index) => ({
-                entry,
-                score: result.scores[index] ?? 0,
-              })),
-            ];
-            return {
-              ...result,
-              entries: rankedEntries.flatMap(({ entry, score }) =>
-                owns(entry.path)
-                  ? [
-                      {
-                        entry: { ...entry, path: prefix(repository, entry.path) },
-                        score,
-                      },
-                    ]
-                  : [],
-              ),
-            };
-          }).pipe(
-            Effect.provide(
-              workspaceSearchIndexes.get(
-                WorkspaceSearchIndex.workspaceSearchIndexKey(repository.cwd, "paths"),
+          Effect.flatMap(normalizeWorkspaceRoot(repository.cwd, "paths"), (memberCwd) =>
+            Effect.gen(function* () {
+              const searchIndex = yield* WorkspaceSearchIndex.WorkspaceSearchIndex;
+              const owns = ownership(repository, all);
+              const repositoryPrefix = repository.path.toLowerCase();
+              const localQuery =
+                repository.path !== "." &&
+                (query === repositoryPrefix || query.startsWith(`${repositoryPrefix}/`))
+                  ? normalizedQuery.split("/").slice(repository.path.split("/").length).join("/")
+                  : normalizedQuery;
+              const result = yield* searchIndex.search(
+                localQuery,
+                input.limit,
+                input.kind,
+                input.imageOnly,
+              );
+              const worktreeFiles =
+                input.kind === "directory" || input.imageOnly
+                  ? []
+                  : yield* findNestedWorktreeFiles(
+                      repository.cwd,
+                      repository.path !== "." && exactQuery.startsWith(`${repository.path}/`)
+                        ? exactQuery.slice(repository.path.length + 1)
+                        : exactQuery,
+                      result.entries,
+                    );
+              const rankedEntries = [
+                ...worktreeFiles.map((entry) => ({ entry, score: Number.MAX_SAFE_INTEGER })),
+                ...result.entries.map((entry, index) => ({
+                  entry,
+                  score: result.scores[index] ?? 0,
+                })),
+              ];
+              return {
+                ...result,
+                entries: rankedEntries.flatMap(({ entry, score }) =>
+                  owns(entry.path)
+                    ? [
+                        {
+                          entry: { ...entry, path: prefix(repository, entry.path) },
+                          score,
+                        },
+                      ]
+                    : [],
+                ),
+              };
+            }).pipe(
+              Effect.provide(
+                workspaceSearchIndexes.get(
+                  WorkspaceSearchIndex.workspaceSearchIndexKey(memberCwd, "paths"),
+                ),
               ),
             ),
           ),
@@ -634,21 +635,22 @@ export const make = Effect.gen(function* () {
     const results = yield* Effect.forEach(
       all,
       (repository) =>
-        Effect.gen(function* () {
-          yield* normalizeWorkspaceRoot(repository.cwd, "content");
-          const searchIndex = yield* WorkspaceSearchIndex.WorkspaceSearchIndex;
-          const owns = ownership(repository, all);
-          const result = yield* searchIndex.searchContents(input);
-          return {
-            ...result,
-            matches: result.matches
-              .filter((match) => owns(match.path))
-              .map((match) => ({ ...match, path: prefix(repository, match.path) })),
-          };
-        }).pipe(
-          Effect.provide(
-            workspaceSearchIndexes.get(
-              WorkspaceSearchIndex.workspaceSearchIndexKey(repository.cwd, "content"),
+        Effect.flatMap(normalizeWorkspaceRoot(repository.cwd, "content"), (memberCwd) =>
+          Effect.gen(function* () {
+            const searchIndex = yield* WorkspaceSearchIndex.WorkspaceSearchIndex;
+            const owns = ownership(repository, all);
+            const result = yield* searchIndex.searchContents(input);
+            return {
+              ...result,
+              matches: result.matches
+                .filter((match) => owns(match.path))
+                .map((match) => ({ ...match, path: prefix(repository, match.path) })),
+            };
+          }).pipe(
+            Effect.provide(
+              workspaceSearchIndexes.get(
+                WorkspaceSearchIndex.workspaceSearchIndexKey(memberCwd, "content"),
+              ),
             ),
           ),
         ),
@@ -989,21 +991,22 @@ export const make = Effect.gen(function* () {
       const results = yield* Effect.forEach(
         all,
         (repository) =>
-          Effect.gen(function* () {
-            yield* normalizeWorkspaceRoot(repository.cwd, "paths");
-            const searchIndex = yield* WorkspaceSearchIndex.WorkspaceSearchIndex;
-            const owns = ownership(repository, all);
-            const result = yield* searchIndex.list();
-            return {
-              ...result,
-              entries: result.entries
-                .filter((entry) => owns(entry.path))
-                .map((entry) => ({ ...entry, path: prefix(repository, entry.path) })),
-            };
-          }).pipe(
-            Effect.provide(
-              workspaceSearchIndexes.get(
-                WorkspaceSearchIndex.workspaceSearchIndexKey(repository.cwd, "paths"),
+          Effect.flatMap(normalizeWorkspaceRoot(repository.cwd, "paths"), (memberCwd) =>
+            Effect.gen(function* () {
+              const searchIndex = yield* WorkspaceSearchIndex.WorkspaceSearchIndex;
+              const owns = ownership(repository, all);
+              const result = yield* searchIndex.list();
+              return {
+                ...result,
+                entries: result.entries
+                  .filter((entry) => owns(entry.path))
+                  .map((entry) => ({ ...entry, path: prefix(repository, entry.path) })),
+              };
+            }).pipe(
+              Effect.provide(
+                workspaceSearchIndexes.get(
+                  WorkspaceSearchIndex.workspaceSearchIndexKey(memberCwd, "paths"),
+                ),
               ),
             ),
           ),
